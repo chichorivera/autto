@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -115,12 +116,16 @@ func (a *App) Serve(ctx context.Context) error {
 		return a.serveTLS(ctx, handler)
 	}
 
+	// Abrimos el puerto antes de anunciar, así un puerto ocupado da un error
+	// claro en lugar de un "escuchando" engañoso.
+	ln, err := net.Listen("tcp", a.Config.Addr)
+	if err != nil {
+		return fmt.Errorf("no se pudo abrir %s (¿hay otra instancia corriendo? cambia el puerto con AUTTO_ADDR=:8081): %w", a.Config.Addr, err)
+	}
 	srv := newHTTPServer(a.Config.Addr, handler)
 	errc := make(chan error, 1)
-	go func() {
-		slog.Info("Autto escuchando", "url", a.Config.BaseURL, "admin", a.Config.BaseURL+"/admin/")
-		errc <- srv.ListenAndServe()
-	}()
+	slog.Info("Autto escuchando", "url", a.Config.BaseURL, "admin", a.Config.BaseURL+"/admin/")
+	go func() { errc <- srv.Serve(ln) }()
 	select {
 	case err := <-errc:
 		return err
