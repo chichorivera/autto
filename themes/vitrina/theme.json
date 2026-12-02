@@ -1,0 +1,28 @@
+{
+  "name": "vitrina",
+  "title": "Vitrina",
+  "version": "0.1.0",
+  "author": "Autto",
+  "description": "Theme oficial: fotos protagonistas, tipografía expandida y un tablero de especificaciones en cada ficha.",
+  "settings": [
+    {
+      "key": "colorScheme",
+      "label": "Modo de color",
+      "type": "select",
+      "default": "auto",
+      "options": ["auto", "light", "dark"]
+    },
+    {
+      "key": "showBrands",
+      "label": "Mostrar marcas en el inicio",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "financingText",
+      "label": "Texto del bloque de financiamiento",
+      "type": "text",
+      "default": "Financiamos hasta en 48 cuotas con pie desde 20 %. Recibimos tu auto en parte de pago."
+    }
+  ]
+}

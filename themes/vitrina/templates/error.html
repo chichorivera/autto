@@ -1,0 +1,11 @@
+{{define "content"}}
+<section class="page py-24 sm:py-32">
+  <p class="wide tabular text-5xl font-extrabold text-muted">{{.Status}}</p>
+  <h1 class="mt-4 wide text-3xl font-extrabold sm:text-4xl">{{if eq .Status 404}}No encontramos esta página{{else}}Algo salió mal{{end}}</h1>
+  <p class="mt-4 max-w-lg text-lg text-ink-soft">{{.Message}}</p>
+  <div class="mt-8 flex flex-wrap gap-3">
+    <a href="/autos" class="btn-brand btn-lg">Ver autos disponibles</a>
+    <a href="/" class="btn-ghost btn-lg">Ir al inicio</a>
+  </div>
+</section>
+{{end}}

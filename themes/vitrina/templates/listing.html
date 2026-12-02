@@ -1,0 +1,108 @@
+{{define "filters"}}
+<form action="/autos" method="get" class="space-y-6" x-data @change="if (window.matchMedia('(min-width: 64rem)').matches) $el.requestSubmit()">
+  <div>
+    <label for="f-marca" class="field-label">Marca</label>
+    <select id="f-marca" name="marca" class="field">
+      <option value="">Todas</option>
+      {{range .Options.Brands}}<option value="{{.Slug}}"{{if eq .Slug $.Filters.Brand}} selected{{end}}>{{.Name}} ({{.Count}})</option>{{end}}
+    </select>
+  </div>
+  {{if .Options.Models}}
+  <div>
+    <label for="f-modelo" class="field-label">Modelo</label>
+    <select id="f-modelo" name="modelo" class="field">
+      <option value="">Todos</option>
+      {{range .Options.Models}}<option value="{{.Slug}}"{{if eq .Slug $.Filters.Model}} selected{{end}}>{{.Name}} ({{.Count}})</option>{{end}}
+    </select>
+  </div>
+  {{end}}
+  <div class="grid grid-cols-2 gap-3">
+    <div><label for="f-pmin" class="field-label">Precio desde</label><input id="f-pmin" name="precio_min" inputmode="numeric" class="field tabular" placeholder="$" value="{{if .Filters.PriceMin}}{{.Filters.PriceMin}}{{end}}"></div>
+    <div><label for="f-pmax" class="field-label">Precio hasta</label><input id="f-pmax" name="precio_max" inputmode="numeric" class="field tabular" placeholder="$" value="{{if .Filters.PriceMax}}{{.Filters.PriceMax}}{{end}}"></div>
+    <div><label for="f-ymin" class="field-label">Año desde</label><input id="f-ymin" name="anio_min" inputmode="numeric" class="field tabular" value="{{if .Filters.YearMin}}{{.Filters.YearMin}}{{end}}"></div>
+    <div><label for="f-km" class="field-label">Km hasta</label><input id="f-km" name="km_max" inputmode="numeric" class="field tabular" value="{{if .Filters.KmMax}}{{.Filters.KmMax}}{{end}}"></div>
+  </div>
+  <fieldset>
+    <legend class="field-label">Carrocería</legend>
+    <div class="flex flex-wrap gap-2">
+      {{range .Options.Bodies}}<label><input type="radio" name="carroceria" value="{{.Value}}" class="peer sr-only"{{if eq .Value $.Filters.Body}} checked{{end}}><span class="chip">{{.Label}}</span></label>{{end}}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="field-label">Transmisión</legend>
+    <div class="flex flex-wrap gap-2">
+      {{range .Options.Transmissions}}<label><input type="radio" name="transmision" value="{{.Value}}" class="sr-only"{{if eq .Value $.Filters.Transmission}} checked{{end}}><span class="chip">{{.Label}}</span></label>{{end}}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend class="field-label">Combustible</legend>
+    <div class="flex flex-wrap gap-2">
+      {{range .Options.Fuels}}<label><input type="radio" name="combustible" value="{{.Value}}" class="sr-only"{{if eq .Value $.Filters.Fuel}} checked{{end}}><span class="chip">{{.Label}}</span></label>{{end}}
+    </div>
+  </fieldset>
+  <input type="hidden" name="orden" value="{{.Filters.Sort}}">
+  <div class="flex gap-3">
+    <button type="submit" class="btn-brand flex-1">Ver {{.Vehicles.Total}} {{plural .Vehicles.Total "auto" "autos"}}</button>
+    {{if .Filters.ActiveCount}}<a href="/autos" class="btn-ghost">Limpiar</a>{{end}}
+  </div>
+</form>
+{{end}}
+
+{{define "content"}}
+<div class="page pt-8 sm:pt-12" x-data="{ sheet: false }">
+  <div class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+    <div>
+      <h1 class="wide text-3xl font-extrabold sm:text-4xl">{{.Heading}}</h1>
+      <p class="mt-2 text-ink-soft"><span class="tabular font-semibold text-ink">{{.Vehicles.Total}}</span> {{plural .Vehicles.Total "resultado" "resultados"}}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn-ghost lg:hidden" @click="sheet = true">{{template "icon" "sliders"}} Filtros{{with .Filters.ActiveCount}} <span class="grid size-5 place-items-center rounded-full bg-ink text-xs text-paper">{{.}}</span>{{end}}</button>
+      <form method="get" action="{{.Filters.Path}}" x-data>
+        {{range $k, $v := .Filters.Values}}{{if ne $k "orden"}}{{if ne $k "pagina"}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}{{end}}{{end}}
+        <label for="orden" class="sr-only">Ordenar por</label>
+        <select id="orden" name="orden" class="field h-10 w-auto" @change="$el.form.submit()">
+          {{range .Options.Sorts}}<option value="{{.Value}}"{{if eq .Value (printf "%s" $.Filters.Sort)}} selected{{end}}>{{.Label}}</option>{{end}}
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <aside class="hidden lg:block" aria-label="Filtros">
+      <div class="sticky top-24">{{template "filters" .}}</div>
+    </aside>
+
+    <div>
+      {{if .Vehicles.Items}}
+        {{template "vehicle-grid" .Vehicles.Items}}
+        {{if gt .Vehicles.TotalPages 1}}
+        <nav class="mt-16 flex items-center justify-center gap-2" aria-label="Paginación">
+          {{if .Vehicles.HasPrev}}<a class="btn-ghost" href="{{.Filters.WithPage (sub .Vehicles.Page 1)}}" rel="prev">Anterior</a>{{end}}
+          <span class="px-4 text-sm text-ink-soft tabular">Página {{.Vehicles.Page}} de {{.Vehicles.TotalPages}}</span>
+          {{if .Vehicles.HasNext}}<a class="btn-ghost" href="{{.Filters.WithPage (add .Vehicles.Page 1)}}" rel="next">Siguiente</a>{{end}}
+        </nav>
+        {{end}}
+      {{else}}
+        <div class="rounded-xl border border-dashed border-line-strong p-10 text-center">
+          <h2 class="semiwide text-xl font-bold">No hay autos con esos filtros</h2>
+          <p class="mx-auto mt-2 max-w-md text-ink-soft">Prueba quitando algún filtro o escríbenos: muchas veces tenemos autos que aún no publicamos.</p>
+          <a href="/autos" class="btn-ink mt-6">Ver todos los autos</a>
+        </div>
+      {{end}}
+    </div>
+  </div>
+
+  {{/* Bottom sheet de filtros en móvil */}}
+  <div x-cloak x-show="sheet" class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Filtros" @keydown.escape.window="sheet = false">
+    <div class="absolute inset-0 bg-black/50" x-show="sheet" x-transition.opacity @click="sheet = false"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-xl bg-paper p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+         x-show="sheet" x-transition:enter="transition duration-300 ease-out-soft" x-transition:enter-start="translate-y-full" x-transition:leave="transition duration-200" x-transition:leave-end="translate-y-full">
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="semiwide text-lg font-bold">Filtros</h2>
+        <button type="button" class="grid size-10 place-items-center rounded-md hover:bg-sunken" @click="sheet = false" aria-label="Cerrar filtros">{{template "icon" "close"}}</button>
+      </div>
+      {{template "filters" .}}
+    </div>
+  </div>
+</div>
+{{end}}

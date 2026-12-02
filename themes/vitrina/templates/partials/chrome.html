@@ -1,0 +1,74 @@
+{{/* Encabezado y pie de página compartidos. */}}
+
+{{define "header"}}
+<header class="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
+  <div class="page flex h-16 items-center gap-6">
+    <a href="/" class="flex items-center gap-2.5 min-w-0 mr-auto" aria-label="{{.Site.Name}}, ir al inicio">
+      {{if .Site.LogoURL}}
+        <img src="{{.Site.LogoURL}}" alt="" class="h-8 w-auto" height="32">
+      {{else}}
+        <span class="grid size-8 place-items-center rounded-md bg-brand text-on-brand wide text-sm font-extrabold" aria-hidden="true">{{initial .Site.Name}}</span>
+      {{end}}
+      <span class="truncate wide text-[1.05rem] font-extrabold">{{.Site.Name}}</span>
+    </a>
+    <nav aria-label="Principal" class="hidden sm:block">
+      <ul class="flex items-center gap-1 text-sm font-medium">
+        {{range .Menu}}
+        <li><a href="{{.URL}}" class="rounded-md px-3 py-2 text-ink-soft hover:text-ink hover:bg-sunken{{if .Active}} text-ink font-semibold{{end}}"{{if .Active}} aria-current="page"{{end}}>{{.Label}}</a></li>
+        {{end}}
+      </ul>
+    </nav>
+    {{with .Site.WhatsAppURL (printf "Hola %s, quiero más información." .Site.Name)}}
+    <a href="{{safeURL .}}" target="_blank" rel="noopener" class="btn-whatsapp h-10 px-3 sm:px-4">
+      {{template "icon" "whatsapp"}}<span class="hidden sm:inline">Escríbenos</span><span class="sr-only sm:hidden">WhatsApp</span>
+    </a>
+    {{end}}
+  </div>
+</header>
+{{end}}
+
+{{define "footer"}}
+<footer id="contacto" class="mt-24 bg-panel text-panel-ink">
+  <div class="page grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <p class="wide text-3xl font-extrabold leading-none">{{.Site.Name}}</p>
+      {{with .Site.Tagline}}<p class="mt-4 max-w-sm text-panel-muted">{{.}}</p>{{end}}
+      {{with .Site.WhatsAppURL "Hola, quiero más información."}}
+      <a href="{{safeURL .}}" target="_blank" rel="noopener" class="btn-whatsapp mt-8">{{template "icon" "whatsapp"}} Escríbenos por WhatsApp</a>
+      {{end}}
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold text-panel-muted">Visítanos</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        {{with .Site.Address}}
+        <li class="flex gap-3">{{template "icon" "pin"}}<span>{{.}}{{with $.Site.City}}, {{.}}{{end}}{{with $.Site.MapURL}}<br><a href="{{.}}" target="_blank" rel="noopener" class="underline underline-offset-4 decoration-panel-muted hover:decoration-panel-ink">Cómo llegar</a>{{end}}</span></li>
+        {{end}}
+        {{with .Site.Hours}}<li class="flex gap-3">{{template "icon" "clock"}}<span>{{.}}</span></li>{{end}}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="text-sm font-semibold text-panel-muted">Contacto</h2>
+      <ul class="mt-4 space-y-3 text-sm">
+        {{with .Site.Phone}}<li><a href="tel:{{.}}" class="flex gap-3 hover:underline underline-offset-4">{{template "icon" "phone"}}{{.}}</a></li>{{end}}
+        {{with .Site.Email}}<li><a href="mailto:{{.}}" class="flex gap-3 hover:underline underline-offset-4">{{template "icon" "mail"}}{{.}}</a></li>{{end}}
+      </ul>
+      {{if or .Site.Instagram .Site.Facebook .Site.TikTok .Site.YouTube}}
+      <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {{with .Site.Instagram}}<li><a href="{{.}}" target="_blank" rel="noopener" class="hover:underline underline-offset-4">Instagram</a></li>{{end}}
+        {{with .Site.Facebook}}<li><a href="{{.}}" target="_blank" rel="noopener" class="hover:underline underline-offset-4">Facebook</a></li>{{end}}
+        {{with .Site.TikTok}}<li><a href="{{.}}" target="_blank" rel="noopener" class="hover:underline underline-offset-4">TikTok</a></li>{{end}}
+        {{with .Site.YouTube}}<li><a href="{{.}}" target="_blank" rel="noopener" class="hover:underline underline-offset-4">YouTube</a></li>{{end}}
+      </ul>
+      {{end}}
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="page flex flex-col gap-2 py-6 text-xs text-panel-muted sm:flex-row sm:justify-between">
+      <p>© {{.Year}} {{.Site.Name}}. Precios en pesos chilenos, sujetos a cambio sin previo aviso.</p>
+      <p>Sitio hecho con <a href="https://autto.jjrc.dev" class="underline underline-offset-4 hover:text-panel-ink">Autto</a></p>
+    </div>
+  </div>
+</footer>
+{{end}}

@@ -1,0 +1,39 @@
+{{define "layout"}}<!doctype html>
+<html lang="es-CL"{{with .Settings.colorScheme}}{{if ne . "auto"}} data-scheme="{{.}}"{{end}}{{end}}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{.Meta.Title}}</title>
+  {{with .Meta.Description}}<meta name="description" content="{{.}}">{{end}}
+  {{if .Meta.NoIndex}}<meta name="robots" content="noindex, follow">{{end}}
+  <link rel="canonical" href="{{.Meta.Canonical}}">
+  <meta name="theme-color" content="{{.Site.BrandColor}}">
+
+  <meta property="og:type" content="{{.Meta.OGType}}">
+  <meta property="og:site_name" content="{{.Site.Name}}">
+  <meta property="og:title" content="{{.Meta.Title}}">
+  {{with .Meta.Description}}<meta property="og:description" content="{{.}}">{{end}}
+  <meta property="og:url" content="{{.Meta.Canonical}}">
+  <meta property="og:locale" content="es_CL">
+  {{with .Meta.OGImage}}<meta property="og:image" content="{{.}}"><meta name="twitter:card" content="summary_large_image">{{end}}
+
+  {{with .Site.FaviconURL}}<link rel="icon" href="{{.}}">{{else}}<link rel="icon" href="{{asset "img/favicon.svg"}}" type="image/svg+xml">{{end}}
+  <link rel="preload" href="{{asset "fonts/archivo-latin-wdth.woff2"}}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{asset "css/app.css"}}">
+  <style>:root{ {{brandVars .Site.BrandColor}} }</style>
+  {{range .Meta.JSONLD}}{{jsonld .}}{{end}}
+  {{with .Slots}}{{.head}}{{end}}
+</head>
+<body class="min-h-dvh flex flex-col">
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn-ink">Saltar al contenido</a>
+  {{template "header" .}}
+  <main id="contenido" class="flex-1">
+    {{template "content" .}}
+  </main>
+  {{template "footer" .}}
+  <script defer src="{{asset "js/alpine-collapse.min.js"}}"></script>
+  <script defer src="{{asset "js/app.js"}}"></script>
+  <script defer src="{{asset "js/alpine.min.js"}}"></script>
+  {{with .Slots}}{{.footer}}{{end}}
+</body>
+</html>{{end}}

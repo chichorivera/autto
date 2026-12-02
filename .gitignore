@@ -1,0 +1,26 @@
+# Binarios y build
+/bin/
+/dist/
+*.exe
+
+# Datos locales de desarrollo
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Frontend
+node_modules/
+/admin/dist/
+/internal/web/admin_dist/*
+!/internal/web/admin_dist/.gitkeep
+
+# Editor / SO
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secretos
+.env
+autto.env

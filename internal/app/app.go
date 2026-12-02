@@ -1,0 +1,183 @@
+package app
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/caddyserver/certmagic"
+
+	"github.com/jjrc/autto/internal/auth"
+	"github.com/jjrc/autto/internal/catalog"
+	"github.com/jjrc/autto/internal/db"
+	"github.com/jjrc/autto/internal/media"
+	"github.com/jjrc/autto/internal/settings"
+	"github.com/jjrc/autto/internal/themes"
+	"github.com/jjrc/autto/internal/web"
+	themefs "github.com/jjrc/autto/themes"
+)
+
+// App mantiene los servicios de una instancia de Autto.
+type App struct {
+	Config   Config
+	DB       *sql.DB
+	Auth     *auth.Service
+	Catalog  *catalog.Store
+	Settings *settings.Store
+	Version  string
+}
+
+// Open prepara los directorios, abre la base de datos y aplica migraciones.
+func Open(ctx context.Context, cfg Config, version string) (*App, error) {
+	if err := cfg.EnsureDirs(); err != nil {
+		return nil, err
+	}
+	conn, err := db.Open(ctx, cfg.DBPath())
+	if err != nil {
+		return nil, err
+	}
+	return &App{
+		Config:   cfg,
+		DB:       conn,
+		Auth:     auth.NewService(conn),
+		Catalog:  catalog.NewStore(conn),
+		Settings: settings.NewStore(conn),
+		Version:  version,
+	}, nil
+}
+
+// Close libera los recursos.
+func (a *App) Close() error { return a.DB.Close() }
+
+// Handler construye el handler HTTP completo.
+func (a *App) Handler(ctx context.Context) (http.Handler, error) {
+	site, err := a.Settings.Site(ctx)
+	if err != nil {
+		return nil, err
+	}
+	storage := media.NewLocalStorage(a.Config.StorageDir(), "/media")
+	renderer, err := themes.NewRenderer(storage.URL, a.Config.Dev, a.themeLayers(site.Theme)...)
+	if err != nil {
+		return nil, err
+	}
+	srv := web.New(web.Deps{
+		Catalog:       a.Catalog,
+		Auth:          a.Auth,
+		Settings:      a.Settings,
+		Media:         &media.Processor{Storage: storage},
+		Storage:       storage,
+		Theme:         renderer,
+		BaseURL:       a.Config.BaseURL,
+		Dev:           a.Config.Dev,
+		SecureCookies: a.Config.SecureCookies,
+		Version:       a.Version,
+	})
+	return srv.Routes(), nil
+}
+
+// themeLayers devuelve, en orden de prioridad, el theme instalado y el default.
+// En modo desarrollo el default se lee desde ./themes/vitrina para recargar en caliente.
+func (a *App) themeLayers(name string) []fs.FS {
+	var layers []fs.FS
+	if name != "" && name != "vitrina" {
+		dir := filepath.Join(a.Config.ThemesDir(), filepath.Base(name))
+		if st, err := os.Stat(dir); err == nil && st.IsDir() {
+			layers = append(layers, os.DirFS(dir))
+		} else {
+			slog.Warn("theme no encontrado, se usa Vitrina", "theme", name)
+		}
+	}
+	if a.Config.Dev {
+		if st, err := os.Stat("themes/vitrina/theme.json"); err == nil && !st.IsDir() {
+			return append(layers, os.DirFS("themes/vitrina"))
+		}
+	}
+	return append(layers, themefs.Default())
+}
+
+// Serve arranca el servidor HTTP (o HTTPS automático si hay dominio) y
+// espera a que ctx se cancele para apagarse ordenadamente.
+func (a *App) Serve(ctx context.Context) error {
+	handler, err := a.Handler(ctx)
+	if err != nil {
+		return err
+	}
+	go a.housekeeping(ctx)
+
+	if a.Config.Domain != "" {
+		return a.serveTLS(ctx, handler)
+	}
+
+	srv := newHTTPServer(a.Config.Addr, handler)
+	errc := make(chan error, 1)
+	go func() {
+		slog.Info("Autto escuchando", "url", a.Config.BaseURL, "admin", a.Config.BaseURL+"/admin/")
+		errc <- srv.ListenAndServe()
+	}()
+	select {
+	case err := <-errc:
+		return err
+	case <-ctx.Done():
+		return shutdown(srv)
+	}
+}
+
+func (a *App) serveTLS(ctx context.Context, handler http.Handler) error {
+	certmagic.DefaultACME.Agreed = true
+	certmagic.DefaultACME.Email = a.Config.ACMEEmail
+	certmagic.Default.Storage = &certmagic.FileStorage{Path: filepath.Join(a.Config.DataDir, "certs")}
+
+	slog.Info("Autto escuchando con HTTPS automático", "url", a.Config.BaseURL)
+	errc := make(chan error, 1)
+	go func() { errc <- certmagic.HTTPS([]string{a.Config.Domain}, handler) }()
+	select {
+	case err := <-errc:
+		return err
+	case <-ctx.Done():
+		return nil
+	}
+}
+
+// housekeeping ejecuta tareas periódicas de mantenimiento.
+func (a *App) housekeeping(ctx context.Context) {
+	t := time.NewTicker(6 * time.Hour)
+	defer t.Stop()
+	for {
+		if err := a.Auth.PurgeExpired(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			slog.Warn("purgar sesiones", "err", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}
+
+func newHTTPServer(addr string, h http.Handler) *http.Server {
+	return &http.Server{
+		Addr:              addr,
+		Handler:           h,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       5 * time.Minute, // subida de fotos en conexiones lentas
+		WriteTimeout:      5 * time.Minute,
+		IdleTimeout:       2 * time.Minute,
+	}
+}
+
+func shutdown(srv *http.Server) error {
+	slog.Info("apagando…")
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		return fmt.Errorf("apagar servidor: %w", err)
+	}
+	return nil
+}

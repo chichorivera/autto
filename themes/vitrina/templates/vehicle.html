@@ -1,0 +1,134 @@
+{{define "content"}}
+{{with .Vehicle}}
+<div class="page pt-6 sm:pt-10" x-data="gallery({{len .Photos}})">
+  <nav aria-label="Ruta" class="mb-6 text-sm text-muted">
+    <ol class="flex flex-wrap items-center gap-1.5">
+      <li><a href="/autos" class="hover:text-ink">Autos</a></li><li aria-hidden="true">/</li>
+      <li><a href="/autos/{{.BrandSlug}}" class="hover:text-ink">{{.BrandName}}</a></li><li aria-hidden="true">/</li>
+      <li><a href="/autos/{{.BrandSlug}}/{{.ModelSlug}}" class="hover:text-ink">{{.ModelName}}</a></li>
+    </ol>
+  </nav>
+
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12">
+    {{/* ------------------------------------------------------ Galería */}}
+    <section aria-label="Fotos">
+      <div class="relative overflow-hidden rounded-xl bg-sunken aspect-[4/3]">
+        {{range $i, $p := .Photos}}
+        <button type="button" class="absolute inset-0 cursor-zoom-in" x-show="i === {{$i}}"{{if $i}} x-cloak{{end}} @click="open = true" aria-label="Ampliar foto {{add $i 1}}">
+          <img src="{{img $p "1600"}}" srcset="{{srcset $p}}" sizes="(min-width: 64rem) 60vw, 100vw" width="{{$p.Width}}" height="{{$p.Height}}"
+               alt="{{if $p.Alt}}{{$p.Alt}}{{else}}{{$.Vehicle.FullTitle}}, foto {{add $i 1}}{{end}}"
+               {{if $i}}loading="lazy"{{else}}fetchpriority="high"{{end}} decoding="async" class="size-full object-cover">
+        </button>
+        {{else}}
+        <div class="grid size-full place-items-center text-muted">Fotos pronto</div>
+        {{end}}
+        {{if eq (printf "%s" .Status) "reservado" "vendido"}}<span class="ribbon ribbon-{{.Status}} text-sm">{{.StatusLabel}}</span>{{end}}
+        {{if gt (len .Photos) 1}}
+        <button type="button" @click="prev" class="absolute left-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-sm hover:bg-surface" aria-label="Foto anterior">{{template "icon" "chevron-left"}}</button>
+        <button type="button" @click="next" class="absolute right-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-sm hover:bg-surface" aria-label="Foto siguiente">{{template "icon" "chevron-right"}}</button>
+        <span class="absolute bottom-3 right-3 rounded-sm bg-black/60 px-2 py-1 text-xs font-medium text-white tabular" x-text="`${i + 1} / ${n}`">1 / {{len .Photos}}</span>
+        {{end}}
+      </div>
+      {{if gt (len .Photos) 1}}
+      <ul class="mt-3 flex gap-2 overflow-x-auto pb-1" role="list">
+        {{range $i, $p := .Photos}}
+        <li class="shrink-0"><button type="button" @click="i = {{$i}}" class="block h-16 w-22 overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-paper transition" :class="i === {{$i}} ? 'ring-ink' : 'ring-transparent opacity-70 hover:opacity-100'" aria-label="Ver foto {{add $i 1}}">
+          <img src="{{img $p "400"}}" alt="" loading="lazy" width="88" height="64" class="size-full object-cover"></button></li>
+        {{end}}
+      </ul>
+      {{end}}
+    </section>
+
+    {{/* -------------------------------------------- Resumen y contacto */}}
+    <aside class="lg:sticky lg:top-24 lg:self-start">
+      <h1 class="wide text-3xl font-extrabold leading-none">{{.Title}}</h1>
+      <p class="mt-2 text-lg text-ink-soft">{{with .Version}}{{.}} · {{end}}{{.Year}}</p>
+      <p class="mt-6 wide tabular text-4xl font-extrabold{{if eq (printf "%s" .Status) "vendido"}} text-muted line-through{{end}}">{{money .Price}}</p>
+      {{with .PriceUF}}<p class="mt-1 text-sm text-muted tabular">{{uf .}}</p>{{end}}
+
+      <div class="mt-8 grid gap-3">
+        {{if $.WhatsAppURL}}<a href="{{safeURL $.WhatsAppURL}}" target="_blank" rel="noopener" class="btn-whatsapp btn-lg">{{template "icon" "whatsapp"}} Consultar por WhatsApp</a>{{end}}
+        {{with $.Site.Phone}}<a href="tel:{{.}}" class="btn-ghost btn-lg">{{template "icon" "phone"}} Llamar</a>{{end}}
+        <button type="button" class="btn-ghost" x-data @click="share({{$.ShareURL}}, {{.FullTitle}})">{{template "icon" "share"}} Compartir</button>
+      </div>
+      {{with .PublicPlate}}<p class="mt-6 text-sm text-muted">Patente <span class="font-semibold text-ink-soft tabular">{{.}}</span></p>{{end}}
+    </aside>
+  </div>
+
+  {{/* ------------------------------------- Tablero: el elemento distintivo */}}
+  <section aria-label="Datos principales" class="mt-12 rounded-xl bg-panel px-6 py-8 text-panel-ink sm:px-10">
+    <dl class="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:divide-x md:divide-white/10">
+      <div class="md:pr-8"><dt class="text-sm text-panel-muted">Año</dt><dd class="mt-1 wide tabular text-4xl font-extrabold">{{.Year}}</dd></div>
+      <div class="md:px-8"><dt class="text-sm text-panel-muted">Kilometraje</dt><dd class="mt-1 wide tabular text-4xl font-extrabold">{{number .Km}}<span class="ml-1 text-lg font-semibold text-panel-muted">km</span></dd></div>
+      <div class="md:px-8"><dt class="text-sm text-panel-muted">Transmisión</dt><dd class="mt-1 wide text-2xl font-extrabold sm:text-3xl">{{.TransmissionLabel}}</dd></div>
+      <div class="md:pl-8"><dt class="text-sm text-panel-muted">Combustible</dt><dd class="mt-1 wide text-2xl font-extrabold sm:text-3xl">{{.FuelLabel}}</dd></div>
+    </dl>
+  </section>
+
+  <div class="mt-14 grid gap-14 lg:grid-cols-2">
+    <section aria-labelledby="ficha">
+      <h2 id="ficha" class="wide text-2xl font-extrabold">Ficha técnica</h2>
+      <dl class="mt-6 divide-y divide-line border-y border-line text-sm">
+        {{template "spec-row" (dict "k" "Marca" "v" .BrandName)}}
+        {{template "spec-row" (dict "k" "Modelo" "v" .ModelName)}}
+        {{with .Version}}{{template "spec-row" (dict "k" "Versión" "v" .)}}{{end}}
+        {{template "spec-row" (dict "k" "Carrocería" "v" .BodyLabel)}}
+        {{template "spec-row" (dict "k" "Tracción" "v" .DrivetrainLabel)}}
+        {{if .EngineCC}}{{template "spec-row" (dict "k" "Motor" "v" (printf "%s cc" (number .EngineCC)))}}{{end}}
+        {{if .Doors}}{{template "spec-row" (dict "k" "Puertas" "v" .Doors)}}{{end}}
+        {{with .Color}}{{template "spec-row" (dict "k" "Color" "v" .)}}{{end}}
+      </dl>
+    </section>
+    {{if .Equipment}}
+    <section aria-labelledby="equipamiento">
+      <h2 id="equipamiento" class="wide text-2xl font-extrabold">Equipamiento</h2>
+      <ul class="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2" role="list">
+        {{range .Equipment}}<li class="flex gap-2.5"><span class="mt-0.5 text-ok">{{template "icon" "check"}}</span>{{.}}</li>{{end}}
+      </ul>
+    </section>
+    {{end}}
+  </div>
+
+  {{with .Description}}
+  <section aria-labelledby="descripcion" class="mt-14">
+    <h2 id="descripcion" class="wide text-2xl font-extrabold">Descripción</h2>
+    <div class="prose-autto mt-6">{{paragraphs .}}</div>
+  </section>
+  {{end}}
+
+  {{/* --------------------------------------------------------- Lightbox */}}
+  {{if .Photos}}
+  <div x-cloak x-show="open" class="fixed inset-0 z-50 flex flex-col bg-black text-white" role="dialog" aria-modal="true" aria-label="Galería"
+       @keydown.escape.window="open = false" @keydown.arrow-left.window="open && prev()" @keydown.arrow-right.window="open && next()"
+       @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
+    <div class="flex items-center justify-between p-4">
+      <span class="text-sm tabular text-white/70" x-text="`${i + 1} / ${n}`"></span>
+      <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-white/10" @click="open = false" aria-label="Cerrar galería">{{template "icon" "close"}}</button>
+    </div>
+    <div class="relative flex-1">
+      {{range $i, $p := .Photos}}
+      <img x-show="i === {{$i}}" :src="open ? '{{img $p "1600"}}' : ''" alt="" class="absolute inset-0 size-full object-contain">
+      {{end}}
+    </div>
+  </div>
+  {{end}}
+</div>
+
+{{/* Barra fija de contacto en móvil */}}
+{{if $.WhatsAppURL}}
+<div class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-paper/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+  <p class="min-w-0 flex-1"><span class="block truncate text-xs text-muted">{{.Title}} {{.Year}}</span><span class="wide tabular text-lg font-extrabold">{{money .Price}}</span></p>
+  <a href="{{safeURL $.WhatsAppURL}}" target="_blank" rel="noopener" class="btn-whatsapp">{{template "icon" "whatsapp"}} WhatsApp</a>
+</div>
+{{end}}
+{{end}}
+
+{{with .Similar}}
+<section class="page mt-24" aria-labelledby="similares">
+  <h2 id="similares" class="wide text-2xl font-extrabold sm:text-3xl">También te pueden interesar</h2>
+  <div class="mt-8">{{template "vehicle-grid" .}}</div>
+</section>
+{{end}}
+{{end}}
+
+{{define "spec-row"}}<div class="flex justify-between gap-6 py-3"><dt class="text-muted">{{.k}}</dt><dd class="text-right font-medium">{{.v}}</dd></div>{{end}}
