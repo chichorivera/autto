@@ -4,6 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+## [0.1.0] - 2026-12-03
+
 ### Agregado
 
 - **Catálogo:** vehículos con marca y modelo (30 marcas y sus modelos precargados para Chile), versión, año, kilometraje, precio en CLP y UF opcional, ficha técnica, equipamiento y estados (borrador, disponible, reservado, vendido) con fechas de publicación y venta.
@@ -14,3 +16,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - **Seguridad:** argon2id, sesiones con hash, protección CSRF, límite de intentos de login y cabeceras de seguridad.
 - **Instalación:** binario único con HTTPS automático, instalador `curl | sh` con servicio systemd endurecido, imagen Docker distroless y releases con GoReleaser.
 - **Documentación:** resumen ejecutivo, arquitectura, desarrollo, API, themes, operación y ADRs.
+
+[Sin publicar]: https://github.com/chichorivera/autto/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/chichorivera/autto/releases/tag/v0.1.0

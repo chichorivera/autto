@@ -1,7 +1,7 @@
 #!/bin/sh
 # Instalador de Autto para servidores Linux con systemd.
 #
-#   curl -fsSL https://autto.jjrc.dev/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | sh
 #
 # Variables opcionales (para instalaciones sin preguntas):
 #   AUTTO_DOMAIN=autos.midominio.cl   dominio; activa HTTPS automático

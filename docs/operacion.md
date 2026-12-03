@@ -12,13 +12,13 @@ Cómo instalar, configurar, respaldar y actualizar un sitio Autto.
 ## Instalar
 
 ```bash
-curl -fsSL https://autto.jjrc.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | sh
 ```
 
 Sin preguntas (útil en scripts o cloud-init):
 
 ```bash
-curl -fsSL https://autto.jjrc.dev/install.sh | AUTTO_DOMAIN=autos.midominio.cl AUTTO_ACME_EMAIL=yo@midominio.cl sh
+curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | AUTTO_DOMAIN=autos.midominio.cl AUTTO_ACME_EMAIL=yo@midominio.cl sh
 ```
 
 Luego abre `https://autos.midominio.cl/admin/` y completa el asistente.
@@ -78,9 +78,9 @@ Si prefieres copiar el directorio completo, detén el servicio antes (`sudo syst
 Vuelve a ejecutar el instalador: conserva la configuración y los datos, reemplaza el binario y reinicia. Las migraciones de la base se aplican solas al arrancar.
 
 ```bash
-curl -fsSL https://autto.jjrc.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | sh
 # o una versión específica:
-curl -fsSL https://autto.jjrc.dev/install.sh | AUTTO_VERSION=v0.1.1 sh
+curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | AUTTO_VERSION=v0.1.1 sh
 ```
 
 ## Tareas comunes

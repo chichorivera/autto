@@ -5,7 +5,7 @@
 Autto es software open source para que una automotora publique su stock en un sitio propio, rápido y bien diseñado, y lo administre desde un panel simple. Un vendedor sin conocimientos técnicos publica un auto (fotos incluidas) en menos de tres minutos.
 
 ```bash
-curl -fsSL https://autto.jjrc.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | sh
 ```
 
 Deja el sitio funcionando en un VPS Linux limpio, con HTTPS automático, en un par de minutos.
@@ -29,7 +29,7 @@ Lo que viene está en el [roadmap](docs/resumen-ejecutivo.md#roadmap).
 **Servidor Linux (recomendado)**
 
 ```bash
-curl -fsSL https://autto.jjrc.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/install.sh | sh
 ```
 
 El instalador pregunta el dominio (o usa la IP), crea el servicio y muestra la URL del asistente `/admin/`. Ver [Operación](docs/operacion.md) para configuración, respaldos y actualización.
