@@ -1,0 +1,20 @@
+# Autto con Docker Compose.
+#   Con dominio propio (HTTPS automático):  AUTTO_DOMAIN=autos.tudominio.cl docker compose up -d
+#   Solo local o detrás de otro proxy:       docker compose up -d  →  http://localhost:8080
+services:
+  autto:
+    image: ghcr.io/jjrc/autto:latest
+    build: .
+    restart: unless-stopped
+    environment:
+      AUTTO_DOMAIN: ${AUTTO_DOMAIN:-}
+      AUTTO_ACME_EMAIL: ${AUTTO_ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - autto-data:/data
+
+volumes:
+  autto-data:

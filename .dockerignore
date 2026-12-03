@@ -1,0 +1,8 @@
+.git
+bin
+dist
+data
+**/node_modules
+internal/web/admin_dist/*
+!internal/web/admin_dist/.gitkeep
+*.png

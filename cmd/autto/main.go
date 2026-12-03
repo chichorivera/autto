@@ -101,7 +101,7 @@ func serve(ctx context.Context, args []string) error {
 	defer func() { _ = a.Close() }()
 
 	if has, err := a.Auth.HasUsers(ctx); err == nil && !has {
-		slog.Info("primera ejecución: completa el asistente", "url", cfg.BaseURL+"/admin/setup")
+		slog.Info("primera ejecución: completa el asistente", "url", cfg.DisplayURL()+"/admin/setup")
 	}
 	return a.Serve(ctx)
 }

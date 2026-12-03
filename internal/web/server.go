@@ -24,7 +24,7 @@ type Deps struct {
 	Media         *media.Processor
 	Storage       *media.LocalStorage
 	Theme         *themes.Renderer
-	BaseURL       string
+	BaseURL       string // vacío: se deriva de cada petición
 	Dev           bool
 	SecureCookies bool
 	Version       string

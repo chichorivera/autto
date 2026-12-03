@@ -101,7 +101,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"user":    u,
-		"site":    map[string]string{"name": site.Name, "brandColor": site.BrandColor, "url": s.BaseURL},
+		"site":    map[string]string{"name": site.Name, "brandColor": site.BrandColor, "url": s.base(r)},
 		"version": s.Version,
 	})
 }

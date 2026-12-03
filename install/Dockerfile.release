@@ -1,0 +1,9 @@
+# Imagen usada por GoReleaser: copia el binario ya compilado (sin rebuild).
+FROM gcr.io/distroless/static-debian12:nonroot
+ARG TARGETPLATFORM
+COPY $TARGETPLATFORM/autto /autto
+ENV AUTTO_DATA_DIR=/data AUTTO_ADDR=:8080
+VOLUME /data
+EXPOSE 8080 80 443
+ENTRYPOINT ["/autto"]
+CMD ["serve"]

@@ -30,6 +30,21 @@ type Config struct {
 	SecureCookies bool
 }
 
+// DisplayURL es la URL que se muestra en los logs al arrancar.
+func (c Config) DisplayURL() string {
+	if c.BaseURL != "" {
+		return c.BaseURL
+	}
+	host, port, _ := strings.Cut(c.Addr, ":")
+	if host == "" {
+		host = "localhost"
+	}
+	if port == "80" {
+		return "http://" + host
+	}
+	return "http://" + host + ":" + port
+}
+
 // DBPath devuelve la ruta del archivo SQLite.
 func (c Config) DBPath() string { return filepath.Join(c.DataDir, "autto.db") }
 
@@ -58,12 +73,8 @@ func LoadConfig() (Config, error) {
 		Dev:       envBool("AUTTO_DEV", false),
 	}
 	cfg.SecureCookies = envBool("AUTTO_SECURE_COOKIES", cfg.Domain != "")
-	if cfg.BaseURL == "" {
-		if cfg.Domain != "" {
-			cfg.BaseURL = "https://" + cfg.Domain
-		} else {
-			cfg.BaseURL = "http://localhost" + cfg.Addr
-		}
+	if cfg.BaseURL == "" && cfg.Domain != "" {
+		cfg.BaseURL = "https://" + cfg.Domain
 	}
 	return cfg, cfg.Validate()
 }

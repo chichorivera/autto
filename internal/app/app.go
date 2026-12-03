@@ -124,7 +124,7 @@ func (a *App) Serve(ctx context.Context) error {
 	}
 	srv := newHTTPServer(a.Config.Addr, handler)
 	errc := make(chan error, 1)
-	slog.Info("Autto escuchando", "url", a.Config.BaseURL, "admin", a.Config.BaseURL+"/admin/")
+	slog.Info("Autto escuchando", "url", a.Config.DisplayURL(), "admin", a.Config.DisplayURL()+"/admin/")
 	go func() { errc <- srv.Serve(ln) }()
 	select {
 	case err := <-errc:
@@ -139,7 +139,7 @@ func (a *App) serveTLS(ctx context.Context, handler http.Handler) error {
 	certmagic.DefaultACME.Email = a.Config.ACMEEmail
 	certmagic.Default.Storage = &certmagic.FileStorage{Path: filepath.Join(a.Config.DataDir, "certs")}
 
-	slog.Info("Autto escuchando con HTTPS automático", "url", a.Config.BaseURL)
+	slog.Info("Autto escuchando con HTTPS automático", "url", a.Config.DisplayURL())
 	errc := make(chan error, 1)
 	go func() { errc <- certmagic.HTTPS([]string{a.Config.Domain}, handler) }()
 	select {

@@ -23,9 +23,9 @@ func (s *Server) view(r *http.Request) (themes.View, error) {
 	if err != nil {
 		return themes.View{}, err
 	}
-	v := themes.NewView(site, s.BaseURL, r.URL.Path)
+	v := themes.NewView(site, s.base(r), r.URL.Path)
 	v.Dev = s.Dev
-	v.Meta.Canonical = s.BaseURL + r.URL.Path
+	v.Meta.Canonical = s.base(r) + r.URL.Path
 	return v, nil
 }
 
@@ -61,11 +61,11 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	v.Options = s.filterOptions(brands, nil)
 	v.Meta.Title = v.Site.Name + " · " + v.Site.Tagline
 	v.Meta.Description = seo.Description(v.Site.HeroSubtitle + " " + v.Site.Tagline)
-	v.Meta.Canonical = s.BaseURL + "/"
+	v.Meta.Canonical = s.base(r) + "/"
 	if len(featured.Items) > 0 && featured.Items[0].Cover() != nil {
-		v.Meta.OGImage = s.absImage(featured.Items[0].Cover(), 1600)
+		v.Meta.OGImage = s.absImage(r, featured.Items[0].Cover(), 1600)
 	}
-	v.Meta.JSONLD = []any{seo.Dealer(v.Site, s.BaseURL)}
+	v.Meta.JSONLD = []any{seo.Dealer(v.Site, s.base(r))}
 	s.Theme.Render(w, http.StatusOK, "home", v)
 }
 
@@ -138,10 +138,10 @@ func (s *Server) listing(w http.ResponseWriter, r *http.Request) {
 	v.Meta.Title = heading + " · " + v.Site.Name
 	v.Meta.Description = fmt.Sprintf("%d %s en %s. Revisa fotos, precio y kilometraje, y escríbenos por WhatsApp.",
 		page.Total, pluralize(page.Total, "auto disponible", "autos disponibles"), v.Site.Name)
-	v.Meta.Canonical = s.BaseURL + f.Path()
+	v.Meta.Canonical = s.base(r) + f.Path()
 	// Las combinaciones de filtros no aportan al índice: solo indexamos marca/modelo.
 	v.Meta.NoIndex = f.ActiveCount() > boolCount(f.Brand != "", f.Model != "") || page.Total == 0
-	v.Meta.JSONLD = []any{seo.Breadcrumbs(s.BaseURL, crumbs...)}
+	v.Meta.JSONLD = []any{seo.Breadcrumbs(s.base(r), crumbs...)}
 	s.Theme.Render(w, http.StatusOK, "listing", v)
 }
 
@@ -200,10 +200,10 @@ func (s *Server) vehicle(w http.ResponseWriter, r *http.Request) {
 		similar.Items = mergeUnique(similar.Items, more.Items, 4)
 	}
 
-	url := s.BaseURL + veh.Path()
+	url := s.base(r) + veh.Path()
 	images := make([]string, 0, len(veh.Photos))
 	for i := range veh.Photos {
-		images = append(images, s.absImage(&veh.Photos[i], 1600))
+		images = append(images, s.absImage(r, &veh.Photos[i], 1600))
 	}
 
 	v.Vehicle, v.Similar, v.ShareURL = &veh, similar.Items, url
@@ -218,8 +218,8 @@ func (s *Server) vehicle(w http.ResponseWriter, r *http.Request) {
 		v.Meta.OGImage = images[0]
 	}
 	v.Meta.JSONLD = []any{
-		seo.Vehicle(veh, v.Site, s.BaseURL, images),
-		seo.Breadcrumbs(s.BaseURL,
+		seo.Vehicle(veh, v.Site, s.base(r), images),
+		seo.Breadcrumbs(s.base(r),
 			[2]string{"Autos", "/autos"},
 			[2]string{veh.BrandName, "/autos/" + veh.BrandSlug},
 			[2]string{veh.ModelName, "/autos/" + veh.BrandSlug + "/" + veh.ModelSlug},
@@ -228,14 +228,15 @@ func (s *Server) vehicle(w http.ResponseWriter, r *http.Request) {
 	s.Theme.Render(w, http.StatusOK, "vehicle", v)
 }
 
-func (s *Server) robots(w http.ResponseWriter, _ *http.Request) {
+func (s *Server) robots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	_, _ = fmt.Fprintf(w, "User-agent: *\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", s.BaseURL)
+	// text/plain y host saneado en base(): no hay vector XSS.
+	_, _ = fmt.Fprintf(w, "User-agent: *\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", s.base(r)) //nolint:gosec // G705: ver arriba
 }
 
 func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	urls := []seo.URL{{Loc: s.BaseURL + "/"}, {Loc: s.BaseURL + "/autos"}}
+	urls := []seo.URL{{Loc: s.base(r) + "/"}, {Loc: s.base(r) + "/autos"}}
 
 	brands, err := s.Catalog.Brands(ctx, true)
 	if err != nil {
@@ -243,7 +244,7 @@ func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, b := range brands {
-		urls = append(urls, seo.URL{Loc: s.BaseURL + "/autos/" + b.Slug})
+		urls = append(urls, seo.URL{Loc: s.base(r) + "/autos/" + b.Slug})
 	}
 
 	f := catalog.Filter{Statuses: []catalog.Status{catalog.StatusAvailable, catalog.StatusReserved}, PerPage: 100}
@@ -254,7 +255,7 @@ func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		for _, v := range page.Items {
-			urls = append(urls, seo.URL{Loc: s.BaseURL + v.Path(), LastMod: seo.Date(v.UpdatedAt)})
+			urls = append(urls, seo.URL{Loc: s.base(r) + v.Path(), LastMod: seo.Date(v.UpdatedAt)})
 		}
 		if !page.HasNext() {
 			break
@@ -298,6 +299,36 @@ func (s *Server) serverError(w http.ResponseWriter, r *http.Request, err error) 
 	s.Theme.Render(w, http.StatusInternalServerError, "error", v)
 }
 
+// base devuelve la URL pública del sitio. Si no se configuró AUTTO_BASE_URL
+// ni AUTTO_DOMAIN (instalación accedida por IP), se deriva del Host de la
+// petición; en producción conviene fijarla para no depender de ese encabezado.
+func (s *Server) base(r *http.Request) string {
+	if s.BaseURL != "" {
+		return s.BaseURL
+	}
+	scheme := "http"
+	if r.TLS != nil {
+		scheme = "https"
+	}
+	return scheme + "://" + safeHost(r.Host)
+}
+
+// safeHost acepta solo caracteres válidos en un host[:puerto]; cualquier otra
+// cosa (inyección por el encabezado Host) se reemplaza por "localhost".
+func safeHost(h string) string {
+	if h == "" || len(h) > 253 {
+		return "localhost"
+	}
+	for _, c := range h {
+		ok := c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' ||
+			c == '.' || c == '-' || c == ':' || c == '[' || c == ']'
+		if !ok {
+			return "localhost"
+		}
+	}
+	return h
+}
+
 func (s *Server) filterOptions(brands []catalog.Brand, models []catalog.Model) themes.FilterOptions {
 	return themes.FilterOptions{
 		Brands: brands, Models: models,
@@ -306,8 +337,8 @@ func (s *Server) filterOptions(brands []catalog.Brand, models []catalog.Model) t
 	}
 }
 
-func (s *Server) absImage(p *catalog.Photo, w int) string {
-	return s.BaseURL + s.Storage.URL(media.VariantKey(p.Key, w))
+func (s *Server) absImage(r *http.Request, p *catalog.Photo, w int) string {
+	return s.base(r) + s.Storage.URL(media.VariantKey(p.Key, w))
 }
 
 func mergeUnique(a, b []catalog.Vehicle, limit int) []catalog.Vehicle {
