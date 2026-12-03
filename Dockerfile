@@ -1,6 +1,11 @@
 # syntax=docker/dockerfile:1
 # Imagen de producción de Autto: binario estático sobre distroless (~25 MB).
 
+# RUNTIME_IMAGE permite cambiar la base final. Railway no logra ejecutar
+# imágenes distroless (falla con «exec container process … No such file or
+# directory»); ahí se usa RUNTIME_IMAGE=alpine:3.22.
+ARG RUNTIME_IMAGE=gcr.io/distroless/static-debian12:nonroot
+
 FROM node:24-alpine AS web
 WORKDIR /src
 COPY themes/vitrina/package*.json themes/vitrina/
@@ -23,7 +28,7 @@ ARG VERSION=docker
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /autto ./cmd/autto \
  && mkdir /data
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM ${RUNTIME_IMAGE}
 COPY --from=go /autto /autto
 # El volumen debe pertenecer al usuario nonroot (65532) para poder escribir.
 # Docker ≥ 20.10 permite a usuarios sin privilegios abrir los puertos 80/443 dentro del contenedor.

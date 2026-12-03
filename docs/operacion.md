@@ -61,8 +61,8 @@ El límite de intentos de login se aplica por IP. Por defecto Autto no confía e
 Railway construye el `Dockerfile` del repositorio y pone HTTPS con tu dominio.
 
 1. Crea un servicio desde el repositorio (o con `railway up` desde una copia local).
-2. Agrega un volumen montado en `/data`. Como los volúmenes de Railway pertenecen a root, define `RAILWAY_RUN_UID=0`.
-3. Variables: `AUTTO_BASE_URL=https://tu-dominio`, `AUTTO_SECURE_COOKIES=true`, `AUTTO_CLIENT_IP_HEADER=X-Real-IP` y `PORT=8080`. No definas `AUTTO_DOMAIN`: el certificado lo gestiona Railway.
+2. Agrega un volumen montado en `/data`.
+3. Variables: `RUNTIME_IMAGE=alpine:3.22` (Railway no ejecuta la base distroless por defecto), `AUTTO_BASE_URL=https://tu-dominio`, `AUTTO_SECURE_COOKIES=true`, `AUTTO_CLIENT_IP_HEADER=X-Real-IP` y `PORT=8080`. No definas `AUTTO_DOMAIN`: el certificado lo gestiona Railway.
 4. En *Settings → Networking* agrega tu dominio con el puerto 8080 y crea en tu DNS el `CNAME` (y el `TXT` de verificación) que te indique Railway.
 
 Con 1 GB de volumen y el consumo típico (≈100 MB de RAM), cabe en el plan Hobby.
