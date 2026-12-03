@@ -262,10 +262,14 @@ func buildWhere(f Filter) (string, []any) {
 		}
 		conds = append(conds, "v.status IN ("+strings.Join(ph, ",")+")")
 	} else {
-		// Listado público: disponibles, reservados y vendidos recientes.
-		days := f.IncludeSoldDays
-		since := time.Now().UTC().AddDate(0, 0, -days).Format(timeLayout)
-		add(`(v.status IN ('disponible', 'reservado') OR (v.status = 'vendido' AND v.sold_at >= ?))`, since)
+		// Listado público: disponibles, reservados y, si se configuró un
+		// período de gracia, los vendidos en los últimos N días (cinta "Vendido").
+		if f.IncludeSoldDays > 0 {
+			since := time.Now().UTC().AddDate(0, 0, -f.IncludeSoldDays).Format(timeLayout)
+			add(`(v.status IN ('disponible', 'reservado') OR (v.status = 'vendido' AND v.sold_at >= ?))`, since)
+		} else {
+			add(`v.status IN ('disponible', 'reservado')`)
+		}
 	}
 	if f.Brand != "" {
 		add("b.slug = ?", f.Brand)
