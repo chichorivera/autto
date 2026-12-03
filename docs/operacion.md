@@ -45,6 +45,9 @@ Por variables de entorno o en `/var/lib/autto/autto.env` (formato `CLAVE=valor`)
 | `AUTTO_BASE_URL` | derivada | URL pública si hay un proxy delante (p. ej. `https://autos.cl`) |
 | `AUTTO_SECURE_COOKIES` | `true` con dominio | Fuerza cookies `Secure` (actívalo detrás de un proxy HTTPS) |
 | `AUTTO_DEV` | `false` | Modo desarrollo: recarga de templates y logs detallados |
+| `AUTTO_DEMO` | — | Modo demo público: `minimo` o `amplio`. Ver [Demo](demo.md) |
+| `AUTTO_DEMO_PACK` | paquete oficial | Carpeta o URL `.tar.gz` del paquete de demo |
+| `AUTTO_DEMO_RESET` | `1h` | Cada cuánto vuelve el demo a su estado inicial |
 
 ### Detrás de un proxy (Nginx, Caddy, Cloudflare Tunnel)
 
@@ -91,6 +94,7 @@ curl -fsSL https://raw.githubusercontent.com/chichorivera/autto/main/install/ins
 | Reiniciar | `sudo systemctl restart autto` |
 | Crear un usuario | `sudo -u autto env $(cat /var/lib/autto/autto.env) autto user create -email ana@autos.cl -name Ana -role vendedor` |
 | Recuperar una contraseña | `sudo -u autto env $(cat /var/lib/autto/autto.env) autto user password -email ana@autos.cl` (cierra sus sesiones) |
+| Cargar la automotora de ejemplo | `autto demo -perfil minimo` (reemplaza todos los autos) |
 | Ver la versión | `autto version` |
 | Comprobar que responde | `curl -fsS http://localhost/healthz` |
 

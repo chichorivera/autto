@@ -8,6 +8,9 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/chichorivera/autto/internal/demo"
 )
 
 // Config agrupa todos los parámetros de ejecución. Se lee desde variables de
@@ -28,6 +31,21 @@ type Config struct {
 	Dev bool
 	// SecureCookies marca las cookies de sesión como Secure.
 	SecureCookies bool
+	// Demo activa el modo demo con un perfil ("minimo" o "amplio"); vacío lo desactiva.
+	Demo string
+	// DemoPack es la carpeta o la URL .tar.gz del paquete de demo; vacío usa el oficial.
+	DemoPack string
+	// DemoReset es cada cuánto vuelve el demo a su estado inicial.
+	DemoReset time.Duration
+}
+
+// DemoProfile devuelve el perfil del modo demo, o "" si está desactivado.
+func (c Config) DemoProfile() demo.Profile {
+	if c.Demo == "" {
+		return ""
+	}
+	p, _ := demo.ParseProfile(c.Demo) // Validate ya lo comprobó
+	return p
 }
 
 // DisplayURL es la URL que se muestra en los logs al arrancar.
@@ -54,6 +72,9 @@ func (c Config) StorageDir() string { return filepath.Join(c.DataDir, "storage")
 // ThemesDir devuelve la ruta de los themes instalados.
 func (c Config) ThemesDir() string { return filepath.Join(c.DataDir, "themes") }
 
+// DemoDir devuelve dónde se guarda el paquete de demo descargado.
+func (c Config) DemoDir() string { return filepath.Join(c.DataDir, "demo-pack") }
+
 // BackupsDir devuelve la ruta de los backups.
 func (c Config) BackupsDir() string { return filepath.Join(c.DataDir, "backups") }
 
@@ -71,7 +92,16 @@ func LoadConfig() (Config, error) {
 		ACMEEmail: env("AUTTO_ACME_EMAIL", ""),
 		BaseURL:   strings.TrimSuffix(env("AUTTO_BASE_URL", ""), "/"),
 		Dev:       envBool("AUTTO_DEV", false),
+		DemoPack:  env("AUTTO_DEMO_PACK", ""),
 	}
+	if d := strings.ToLower(env("AUTTO_DEMO", "")); d != "" && d != "false" && d != "0" {
+		cfg.Demo = d
+	}
+	reset, err := time.ParseDuration(env("AUTTO_DEMO_RESET", "1h"))
+	if err != nil {
+		return cfg, fmt.Errorf("config: AUTTO_DEMO_RESET inválido (usa por ejemplo 1h o 30m): %w", err)
+	}
+	cfg.DemoReset = reset
 	cfg.SecureCookies = envBool("AUTTO_SECURE_COOKIES", cfg.Domain != "")
 	if cfg.BaseURL == "" && cfg.Domain != "" {
 		cfg.BaseURL = "https://" + cfg.Domain
@@ -86,6 +116,11 @@ func (c Config) Validate() error {
 	}
 	if c.Domain != "" && strings.ContainsAny(c.Domain, "/: ") {
 		return fmt.Errorf("config: AUTTO_DOMAIN inválido %q (usa solo el host, ej. autos.midominio.cl)", c.Domain)
+	}
+	if c.Demo != "" {
+		if _, err := demo.ParseProfile(c.Demo); err != nil {
+			return fmt.Errorf("config: AUTTO_DEMO: %w", err)
+		}
 	}
 	return nil
 }

@@ -3,6 +3,7 @@
 //	autto serve [--dev]               arranca el sitio
 //	autto user create  -email … -name … -role admin|vendedor
 //	autto user password -email …
+//	autto demo [-perfil minimo|amplio] [-paquete DIR|URL] [-forzar]
 //	autto version
 package main
 
@@ -17,11 +18,13 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"time"
 
 	"golang.org/x/term"
 
 	"github.com/chichorivera/autto/internal/app"
 	"github.com/chichorivera/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/demo"
 )
 
 // Variables inyectadas por GoReleaser con -ldflags.
@@ -37,6 +40,8 @@ Uso:
   autto user create -email E -name N [-role admin|vendedor]
                                             Crea un usuario (pide la contraseña)
   autto user password -email E              Cambia la contraseña de un usuario
+  autto demo [-perfil minimo|amplio] [-paquete DIR|URL] [-forzar]
+                                            Carga una automotora de ejemplo
   autto version                             Muestra la versión
 
 Configuración por variables de entorno (o <AUTTO_DATA_DIR>/autto.env):
@@ -46,6 +51,9 @@ Configuración por variables de entorno (o <AUTTO_DATA_DIR>/autto.env):
   AUTTO_ACME_EMAIL  Email para Let's Encrypt
   AUTTO_BASE_URL    URL pública si hay un proxy delante
   AUTTO_DEV         Modo desarrollo (true/false)
+  AUTTO_DEMO        Modo demo público: minimo | amplio (se reinicia solo)
+  AUTTO_DEMO_PACK   Carpeta o URL del paquete de demo
+  AUTTO_DEMO_RESET  Cada cuánto se reinicia el demo (1h)
 `
 
 func main() {
@@ -68,6 +76,8 @@ func run(args []string) error {
 		return serve(ctx, args[1:])
 	case "user":
 		return user(ctx, args[1:])
+	case "demo":
+		return demoCmd(ctx, args[1:])
 	case "version", "--version", "-v":
 		fmt.Printf("autto %s (%s)\n", version, commit)
 		return nil
@@ -182,4 +192,55 @@ func setupLogger(dev bool) {
 		h = slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: level})
 	}
 	slog.SetDefault(slog.New(h))
+}
+
+// demoCmd carga la automotora de ejemplo una vez, para probar Autto en local.
+// Para un demo público que se reinicia solo, usa AUTTO_DEMO con `autto serve`.
+func demoCmd(ctx context.Context, args []string) error {
+	fs := flag.NewFlagSet("demo", flag.ContinueOnError)
+	profileName := fs.String("perfil", string(demo.ProfileWide), "minimo (una docena de autos) | amplio (240 autos)")
+	source := fs.String("paquete", "", "carpeta o URL .tar.gz del paquete (por defecto, el oficial)")
+	force := fs.Bool("forzar", false, "reemplazar el stock aunque ya haya autos")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	profile, err := demo.ParseProfile(*profileName)
+	if err != nil {
+		return err
+	}
+	cfg, err := app.LoadConfig()
+	if err != nil {
+		return err
+	}
+	setupLogger(false)
+	a, err := app.Open(ctx, cfg, version)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = a.Close() }()
+
+	counts, err := a.Catalog.StatusCounts(ctx)
+	if err != nil {
+		return err
+	}
+	total := 0
+	for _, n := range counts {
+		total += n
+	}
+	if total > 0 && !*force {
+		return fmt.Errorf("la base ya tiene %d autos y el demo los reemplaza todos; si es lo que quieres, repite con -forzar", total)
+	}
+
+	pack, err := a.DemoPack(ctx, *source)
+	if err != nil {
+		return err
+	}
+	fmt.Println("Cargando el demo (la primera vez procesa las fotos y tarda unos minutos)…")
+	st, err := a.DemoSeeder().Load(ctx, pack, profile, time.Now())
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Listo: %d autos y %d fotos en %s.\n", st.Vehicles, st.Photos, st.Took.Round(time.Second))
+	fmt.Println("Arranca con `autto serve` y abre el sitio. Para entrar al panel como administrador crea un usuario con `autto user create`.")
+	return nil
 }

@@ -288,4 +288,12 @@
       @apply mt-4;
     }
   }
+
+  /* Lista de créditos (página de créditos del demo) */
+  .credits {
+    @apply list-decimal pl-6 text-sm text-ink-soft space-y-2 marker:text-muted marker:tabular;
+    & a {
+      @apply text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink;
+    }
+  }
 }

@@ -17,7 +17,7 @@ import (
 )
 
 // Pages son los templates de página que todo theme debe resolver (propio o heredado).
-var Pages = []string{"home", "listing", "vehicle", "error"}
+var Pages = []string{"home", "listing", "vehicle", "error", "page"}
 
 // SettingDef declara un ajuste configurable del theme (se muestra como formulario en el admin).
 type SettingDef struct {

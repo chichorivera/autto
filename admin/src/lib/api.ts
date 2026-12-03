@@ -92,6 +92,8 @@ export interface Me {
   user: User;
   site: { name: string; brandColor: string; url: string };
   version: string;
+  /** Solo en modo demo: cuándo vuelven los datos a su estado inicial. */
+  demo?: { nextReset: string };
 }
 
 export interface Options {

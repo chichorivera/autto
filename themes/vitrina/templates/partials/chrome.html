@@ -1,5 +1,21 @@
 {{/* Encabezado y pie de página compartidos. */}}
 
+{{/* Aviso del modo demo: deja claro que los datos son ficticios e invita a probar el panel. */}}
+{{define "demo-banner"}}
+<div class="bg-panel text-panel-ink">
+  <div class="page flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 py-2 text-xs sm:text-[0.8125rem]">
+    <p class="flex min-w-0 flex-1 items-center gap-2.5">
+      <span class="rounded-sm bg-brand px-1.5 py-0.5 semiwide text-[0.6875rem] font-bold uppercase tracking-wide text-on-brand">Demo</span>
+      <span class="text-panel-muted"><span class="text-panel-ink">Sitio de demostración de Autto.</span> <span class="hidden md:inline">La automotora, los autos y los precios son ficticios.</span></span>
+    </p>
+    <nav aria-label="Demo" class="flex items-center gap-4 font-medium">
+      <a href="/demo/creditos" class="hidden text-panel-muted hover:text-panel-ink sm:inline">Créditos de fotos</a>
+      <a href="/admin/" class="inline-flex items-center gap-1 underline decoration-white/30 underline-offset-4 hover:decoration-white">Probar el panel <span aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+</div>
+{{end}}
+
 {{define "header"}}
 <header class="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
   <div class="page flex h-16 items-center gap-6">

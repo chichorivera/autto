@@ -123,9 +123,24 @@ export function AppShell() {
 
       <main className="min-w-0 bg-surface/40 px-4 py-6 sm:px-8 sm:py-8 lg:border-l-0">
         <div className="mx-auto max-w-6xl">
+          {me.data.demo && <DemoNotice nextReset={me.data.demo.nextReset} />}
           <Outlet />
         </div>
       </main>
     </div>
+  );
+}
+
+/** Aviso permanente del modo demo dentro del panel. */
+function DemoNotice({ nextReset }: { nextReset: string }) {
+  const at = new Date(nextReset);
+  const time = Number.isNaN(at.getTime()) || at.getFullYear() < 2000
+    ? null
+    : at.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return (
+    <p className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink-soft">
+      <span className="rounded-sm bg-brand px-1.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-white">Demo</span>
+      Explora con confianza: los datos vuelven a su estado inicial{time ? ` a las ${time}` : " cada hora"}. Las fotos que subas no se publican en el sitio.
+    </p>
   );
 }

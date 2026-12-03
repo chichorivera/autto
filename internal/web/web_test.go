@@ -3,6 +3,7 @@ package web_test
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"image"
 	"image/png"
@@ -34,6 +35,12 @@ type client struct {
 
 func newServer(t *testing.T) *client {
 	t.Helper()
+	return newServerWith(t, nil)
+}
+
+// newServerWith permite ajustar las dependencias antes de crear el servidor.
+func newServerWith(t *testing.T, tweak func(d *web.Deps, conn *sql.DB)) *client {
+	t.Helper()
 	ctx := context.Background()
 	dir := t.TempDir()
 	conn, err := db.Open(ctx, filepath.Join(dir, "autto.db"))
@@ -49,11 +56,15 @@ func newServer(t *testing.T) *client {
 	}
 	srv := httptest.NewServer(nil)
 	t.Cleanup(srv.Close)
-	srv.Config.Handler = web.New(web.Deps{
+	deps := web.Deps{
 		Catalog: catalog.NewStore(conn), Auth: auth.NewService(conn), Settings: settings.NewStore(conn),
 		Media: &media.Processor{Storage: storage}, Storage: storage, Theme: renderer,
 		BaseURL: srv.URL, Version: "test",
-	}).Routes()
+	}
+	if tweak != nil {
+		tweak(&deps, conn)
+	}
+	srv.Config.Handler = web.New(deps).Routes()
 
 	jar, _ := cookiejar.New(nil)
 	return &client{t: t, base: srv.URL, http: &http.Client{
@@ -148,13 +159,8 @@ func TestEndToEnd(t *testing.T) {
 	}
 
 	// Subir una foto.
-	var buf bytes.Buffer
-	mw := multipart.NewWriter(&buf)
-	fw, _ := mw.CreateFormFile("files", "auto.png")
-	_ = png.Encode(fw, image.NewRGBA(image.Rect(0, 0, 900, 600)))
-	_ = mw.Close()
-	if res, text := c.do("POST", "/api/admin/vehicles/"+itoa(v.ID)+"/photos", mw.FormDataContentType(), &buf); res.StatusCode != http.StatusCreated {
-		t.Fatalf("subir foto = %d %s", res.StatusCode, text)
+	if code := uploadPNG(c, v.ID); code != http.StatusCreated {
+		t.Fatalf("subir foto = %d", code)
 	}
 
 	// Sitio público.
@@ -202,6 +208,18 @@ func TestEndToEnd(t *testing.T) {
 	if res, _ := c.do("GET", v.Path(), "", nil); res.StatusCode != http.StatusNotFound {
 		t.Errorf("un borrador debe dar 404 en el sitio, dio %d", res.StatusCode)
 	}
+}
+
+// uploadPNG sube una foto de 900×600 al vehículo id y devuelve el código HTTP.
+func uploadPNG(c *client, id int64) int {
+	c.t.Helper()
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	fw, _ := mw.CreateFormFile("files", "auto.png")
+	_ = png.Encode(fw, image.NewRGBA(image.Rect(0, 0, 900, 600)))
+	_ = mw.Close()
+	res, _ := c.do("POST", "/api/admin/vehicles/"+itoa(id)+"/photos", mw.FormDataContentType(), &buf)
+	return res.StatusCode
 }
 
 func itoa(n int64) string { b, _ := json.Marshal(n); return string(b) }

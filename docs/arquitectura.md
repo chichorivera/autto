@@ -41,7 +41,7 @@ flowchart LR
 
 | Paquete | Responsabilidad |
 |---|---|
-| `cmd/autto` | CLI: `serve`, `user create`, `user password`, `version` |
+| `cmd/autto` | CLI: `serve`, `user create`, `user password`, `demo`, `version` |
 | `internal/app` | Configuración (`AUTTO_*`), ensamblado de dependencias, arranque HTTP/HTTPS y tareas periódicas |
 | `internal/db` | Apertura de SQLite con pragmas, migraciones `goose` embebidas, helper de transacciones |
 | `internal/catalog` | Vehículos, marcas, modelos, fotos; filtros reflejados en URL; búsqueda paginada |
@@ -50,6 +50,7 @@ flowchart LR
 | `internal/settings` | Ajustes del sitio (JSON en tabla `settings`) con caché en memoria |
 | `internal/seo` | JSON-LD (`Car`, `AutoDealer`, `BreadcrumbList`) y sitemap |
 | `internal/themes` | Carga de themes por capas, funciones de template, render a buffer |
+| `internal/demo` | Automotora de ejemplo: paquete de datos, generación determinista del stock, carga y reinicio del modo demo |
 | `internal/web` | Router, middleware, handlers públicos, API del panel, asistente `/setup`, SPA embebido |
 | `themes/` | Theme oficial **Vitrina** embebido (`go:embed`) |
 | `admin/` | Código fuente del panel; su build va a `internal/web/admin_dist` |
@@ -65,6 +66,7 @@ flowchart LR
 | `/theme/assets/*` | Assets del theme (caché inmutable con `?v=hash`) |
 | `/media/*` | Fotos (claves aleatorias, caché inmutable) |
 | `/api/setup` | Asistente de primera ejecución (solo sin usuarios) |
+| `/demo/creditos`, `/api/demo/session` | Solo en modo demo ([Demo](demo.md)) |
 | `/api/admin/*` | API del panel ([referencia](api.md)) |
 | `/admin/*` | SPA del panel |
 

@@ -31,6 +31,15 @@ API JSON que consume el panel (`/admin/`). Es interna en v0.x: puede cambiar ent
 | GET | `/api/setup` | — | `{ "needed": true }` |
 | POST | `/api/setup` | `{ name, email, password, siteName, whatsapp, brandColor }` | 201 `User` e inicia sesión. 409 si ya hay usuarios |
 
+## Modo demo
+
+Solo existen con `AUTTO_DEMO` activo. `GET /api/setup` responde además `{ "demo": true }`.
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| POST | `/api/demo/session` | 200 `User` (rol vendedor) + cookie, sin contraseña. Comparte el límite de intentos del login |
+| GET | `/api/admin/me` | Incluye `demo: { nextReset }` con la hora del próximo reinicio |
+
 ## Sesión
 
 | Método | Ruta | Cuerpo | Respuesta |

@@ -48,6 +48,7 @@ type View struct {
 	BaseURL  string
 	Year     int
 	Dev      bool
+	Demo     bool // sitio de demostración: aviso visible y sin indexar
 
 	// Home
 	Featured []catalog.Vehicle
@@ -71,8 +72,18 @@ type View struct {
 	Status  int
 	Message string
 
+	// Página de contenido (por ahora, los créditos del demo)
+	Page *Page
+
 	// Extra permite a los plugins inyectar HTML en slots (head, footer…).
 	Slots map[string]template.HTML
+}
+
+// Page es una página de contenido simple: título, bajada y cuerpo HTML.
+type Page struct {
+	Title string
+	Lead  string
+	Body  template.HTML
 }
 
 // NewView crea una vista con los datos comunes de todas las páginas.

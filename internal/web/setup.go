@@ -21,7 +21,7 @@ func (s *Server) mountSetupAPI(r chi.Router) {
 			writeErr(w, r, err)
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]bool{"needed": !has})
+		writeJSON(w, http.StatusOK, map[string]bool{"needed": !has, "demo": s.Demo != nil})
 	})
 	r.Post("/setup", s.runSetup)
 }

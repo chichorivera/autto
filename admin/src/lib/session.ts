@@ -17,13 +17,23 @@ export function useMe() {
   });
 }
 
+interface Install {
+  needed: boolean;
+  demo: boolean;
+}
+
+function installQuery<T>(select: (i: Install) => T) {
+  return { queryKey: ["setup"], queryFn: () => api.get<Install>("/setup"), staleTime: Infinity, select };
+}
+
 /** Indica si la instalación aún no tiene usuarios (asistente /setup). */
 export function useSetupNeeded() {
-  return useQuery({
-    queryKey: ["setup"],
-    queryFn: () => api.get<{ needed: boolean }>("/setup").then((r) => r.needed),
-    staleTime: Infinity,
-  });
+  return useQuery(installQuery((i) => i.needed));
+}
+
+/** Indica si el servidor corre en modo demo (acceso directo, datos ficticios). */
+export function useDemoMode() {
+  return useQuery(installQuery((i) => i.demo));
 }
 
 /** Aplica el color de marca del sitio al panel. */

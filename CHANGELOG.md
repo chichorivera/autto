@@ -4,6 +4,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+### Agregado
+
+- **Demo:** automotora de ejemplo con modelos populares en Chile y fotos reales con licencia libre, en dos perfiles (`minimo` y `amplio`, 240 autos). Comando `autto demo` y modo demo público (`AUTTO_DEMO`) con acceso directo al panel, aviso de datos ficticios, reinicio periódico y página de créditos.
+- Theme Vitrina: template `page.html` para páginas de contenido.
+
+### Cambiado
+
+- La clave de las fotos solo es única para las fotos subidas: las del paquete de demo se comparten entre autos (migración 00003).
+
 ## [0.1.0] - 2026-12-03
 
 ### Agregado

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{.Meta.Title}}</title>
   {{with .Meta.Description}}<meta name="description" content="{{.}}">{{end}}
-  {{if .Meta.NoIndex}}<meta name="robots" content="noindex, follow">{{end}}
+  {{if .Demo}}<meta name="robots" content="noindex, nofollow">{{else if .Meta.NoIndex}}<meta name="robots" content="noindex, follow">{{end}}
   <link rel="canonical" href="{{.Meta.Canonical}}">
   <meta name="theme-color" content="{{.Site.BrandColor}}">
 
@@ -26,6 +26,7 @@
 </head>
 <body class="min-h-dvh flex flex-col">
   <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn-ink">Saltar al contenido</a>
+  {{if .Demo}}{{template "demo-banner" .}}{{end}}
   {{template "header" .}}
   <main id="contenido" class="flex-1">
     {{template "content" .}}

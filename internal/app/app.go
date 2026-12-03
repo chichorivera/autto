@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/caddyserver/certmagic"
@@ -18,6 +19,7 @@ import (
 	"github.com/chichorivera/autto/internal/auth"
 	"github.com/chichorivera/autto/internal/catalog"
 	"github.com/chichorivera/autto/internal/db"
+	"github.com/chichorivera/autto/internal/demo"
 	"github.com/chichorivera/autto/internal/media"
 	"github.com/chichorivera/autto/internal/settings"
 	"github.com/chichorivera/autto/internal/themes"
@@ -32,7 +34,10 @@ type App struct {
 	Auth     *auth.Service
 	Catalog  *catalog.Store
 	Settings *settings.Store
+	Storage  *media.LocalStorage
 	Version  string
+
+	demo *demo.Runtime // solo en modo demo
 }
 
 // Open prepara los directorios, abre la base de datos y aplica migraciones.
@@ -50,6 +55,7 @@ func Open(ctx context.Context, cfg Config, version string) (*App, error) {
 		Auth:     auth.NewService(conn),
 		Catalog:  catalog.NewStore(conn),
 		Settings: settings.NewStore(conn),
+		Storage:  media.NewLocalStorage(cfg.StorageDir(), "/media"),
 		Version:  version,
 	}, nil
 }
@@ -63,10 +69,17 @@ func (a *App) Handler(ctx context.Context) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	storage := media.NewLocalStorage(a.Config.StorageDir(), "/media")
+	storage := a.Storage
 	renderer, err := themes.NewRenderer(storage.URL, a.Config.Dev, a.themeLayers(site.Theme)...)
 	if err != nil {
 		return nil, err
+	}
+	if profile := a.Config.DemoProfile(); profile != "" && a.demo == nil {
+		pack, err := a.DemoPack(ctx, a.Config.DemoPack)
+		if err != nil {
+			return nil, err
+		}
+		a.demo = &demo.Runtime{Seeder: a.DemoSeeder(), Pack: pack, Profile: profile, Every: a.Config.DemoReset}
 	}
 	srv := web.New(web.Deps{
 		Catalog:       a.Catalog,
@@ -79,8 +92,40 @@ func (a *App) Handler(ctx context.Context) (http.Handler, error) {
 		Dev:           a.Config.Dev,
 		SecureCookies: a.Config.SecureCookies,
 		Version:       a.Version,
+		Demo:          a.demo,
 	})
 	return srv.Routes(), nil
+}
+
+// DemoSeeder arma el cargador de datos de demo sobre los servicios de la app.
+func (a *App) DemoSeeder() *demo.Seeder {
+	return &demo.Seeder{
+		DB: a.DB, Catalog: a.Catalog, Settings: a.Settings, Auth: a.Auth,
+		Media: &media.Processor{Storage: a.Storage}, Log: slog.Default(),
+	}
+}
+
+// DemoPack obtiene el paquete de demo. source puede ser una carpeta, una URL
+// .tar.gz o vacío: en ese caso se usa el ya descargado o se baja el oficial.
+func (a *App) DemoPack(ctx context.Context, source string) (*demo.Pack, error) {
+	var dir string
+	var err error
+	switch {
+	case strings.HasPrefix(source, "https://") || strings.HasPrefix(source, "http://"):
+		slog.Info("descargando paquete de demo", "url", source)
+		dir, err = demo.Download(ctx, source, a.Config.DemoDir())
+	case source != "":
+		dir, err = demo.FindPack(source)
+	default:
+		if dir, err = demo.FindPack(a.Config.DemoDir()); err != nil {
+			slog.Info("descargando paquete de demo", "url", demo.DefaultPackURL)
+			dir, err = demo.Download(ctx, demo.DefaultPackURL, a.Config.DemoDir())
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return demo.LoadPack(dir)
 }
 
 // themeLayers devuelve, en orden de prioridad, el theme instalado y el default.
@@ -111,6 +156,14 @@ func (a *App) Serve(ctx context.Context) error {
 		return err
 	}
 	go a.housekeeping(ctx)
+	if a.demo != nil {
+		go func() {
+			if err := a.demo.Reset(ctx); err != nil {
+				slog.Error("demo: no se pudo cargar", "err", err)
+			}
+			a.demo.Run(ctx)
+		}()
+	}
 
 	if a.Config.Domain != "" {
 		return a.serveTLS(ctx, handler)

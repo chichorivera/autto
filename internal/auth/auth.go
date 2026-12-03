@@ -33,6 +33,7 @@ var (
 	ErrInvalidCredentials = errors.New("email o contraseña incorrectos")
 	ErrNoSession          = errors.New("sesión inválida o expirada")
 	ErrEmailTaken         = errors.New("ya existe un usuario con ese email")
+	ErrNoUser             = errors.New("no existe un usuario con ese email")
 )
 
 // User es una persona con acceso al panel.
@@ -163,14 +164,36 @@ func (s *Service) Login(ctx context.Context, email, password string) (string, Us
 	}
 	u.CreatedAt, _ = time.Parse(time.RFC3339, createdAt)
 
+	token, err := s.StartSession(ctx, u.ID)
+	if err != nil {
+		return "", User{}, err
+	}
+	return token, u, nil
+}
+
+// StartSession crea una sesión para userID sin pedir contraseña y devuelve el
+// token en claro. Úsalo solo después de verificar la identidad por otro medio
+// (por ejemplo, el acceso directo del modo demo).
+func (s *Service) StartSession(ctx context.Context, userID int64) (string, error) {
 	token := newToken()
 	expires := time.Now().UTC().Add(SessionTTL).Format(time.RFC3339)
 	if _, err := s.db.ExecContext(ctx,
 		`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)`,
-		hashToken(token), u.ID, expires); err != nil {
-		return "", User{}, fmt.Errorf("crear sesión: %w", err)
+		hashToken(token), userID, expires); err != nil {
+		return "", fmt.Errorf("crear sesión: %w", err)
 	}
-	return token, u, nil
+	return token, nil
+}
+
+// UserByEmail busca un usuario por email. Devuelve ErrNoUser si no existe.
+func (s *Service) UserByEmail(ctx context.Context, email string) (User, error) {
+	row := s.db.QueryRowContext(ctx, `SELECT id, email, name, role, created_at FROM users WHERE email = ?`,
+		strings.ToLower(strings.TrimSpace(email)))
+	u, err := scanUser(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return User{}, ErrNoUser
+	}
+	return u, err
 }
 
 // Authenticate valida un token de sesión y devuelve su usuario.

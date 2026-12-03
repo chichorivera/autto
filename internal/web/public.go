@@ -23,8 +23,9 @@ func (s *Server) view(r *http.Request) (themes.View, error) {
 	if err != nil {
 		return themes.View{}, err
 	}
+	site.Demo = s.Demo != nil
 	v := themes.NewView(site, s.base(r), r.URL.Path)
-	v.Dev = s.Dev
+	v.Dev, v.Demo = s.Dev, site.Demo
 	v.Meta.Canonical = s.base(r) + r.URL.Path
 	return v, nil
 }
@@ -53,6 +54,8 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.publicPhotos(featured.Items)
+	s.publicPhotos(latest.Items)
 	v.Featured, v.Latest, v.Brands = featured.Items, latest.Items, brands
 	// Destacados y recientes son conjuntos disjuntos (featured = 1 / 0) del
 	// stock a la venta, así que su suma es el total disponible.
@@ -133,6 +136,7 @@ func (s *Server) listing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.publicPhotos(page.Items)
 	v.Vehicles, v.Filters, v.Heading = page, f, heading
 	v.Options = s.filterOptions(brands, models)
 	v.Meta.Title = heading + " · " + v.Site.Name
@@ -200,6 +204,10 @@ func (s *Server) vehicle(w http.ResponseWriter, r *http.Request) {
 		similar.Items = mergeUnique(similar.Items, more.Items, 4)
 	}
 
+	s.publicPhotos(similar.Items)
+	if s.Demo != nil {
+		veh.Photos = packPhotos(veh.Photos)
+	}
 	url := s.base(r) + veh.Path()
 	images := make([]string, 0, len(veh.Photos))
 	for i := range veh.Photos {
@@ -230,6 +238,11 @@ func (s *Server) vehicle(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) robots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	if s.Demo != nil {
+		// Un demo con datos ficticios no debe aparecer en buscadores.
+		_, _ = fmt.Fprint(w, "User-agent: *\nDisallow: /\n")
+		return
+	}
 	// text/plain y host saneado en base(): no hay vector XSS.
 	_, _ = fmt.Fprintf(w, "User-agent: *\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", s.base(r)) //nolint:gosec // G705: ver arriba
 }

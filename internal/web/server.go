@@ -11,6 +11,7 @@ import (
 
 	"github.com/chichorivera/autto/internal/auth"
 	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/demo"
 	"github.com/chichorivera/autto/internal/media"
 	"github.com/chichorivera/autto/internal/settings"
 	"github.com/chichorivera/autto/internal/themes"
@@ -28,6 +29,7 @@ type Deps struct {
 	Dev           bool
 	SecureCookies bool
 	Version       string
+	Demo          *demo.Runtime // nil fuera del modo demo
 }
 
 // Server agrupa los handlers.
@@ -69,6 +71,9 @@ func (s *Server) Routes() http.Handler {
 	r.Get("/autos/{brand}", s.listing)
 	r.Get("/autos/{brand}/{model}", s.listing)
 	r.Get("/auto/{slugID}", s.vehicle)
+	if s.Demo != nil {
+		r.Get("/demo/creditos", s.demoCredits)
+	}
 
 	// API del panel (JSON). CrossOriginProtection rechaza peticiones
 	// mutantes de otros orígenes (CSRF) usando Sec-Fetch-Site / Origin.
@@ -77,6 +82,9 @@ func (s *Server) Routes() http.Handler {
 		api.Use(func(next http.Handler) http.Handler { return csrf.Handler(next) })
 		api.Use(middleware.NoCache)
 		s.mountSetupAPI(api)
+		if s.Demo != nil {
+			api.Post("/demo/session", s.demoSession)
+		}
 		api.Route("/admin", s.mountAdminAPI)
 	})
 

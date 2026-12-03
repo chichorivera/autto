@@ -38,6 +38,10 @@ type Site struct {
 	Theme        string `json:"theme"`
 	SoldDays     int    `json:"soldDays"` // días que un vendido sigue visible con la cinta
 	SetupDone    bool   `json:"setupDone"`
+
+	// Demo lo fija el servidor en modo demo (no se guarda): sin número de
+	// WhatsApp, los botones abren WhatsApp con el mensaje y sin destinatario.
+	Demo bool `json:"-"`
 }
 
 // Defaults son los valores de una instalación nueva.
@@ -80,6 +84,9 @@ func (s *Site) Normalize() {
 // WhatsAppURL arma el enlace wa.me con un mensaje prellenado.
 func (s Site) WhatsAppURL(message string) string {
 	if s.WhatsApp == "" {
+		if s.Demo {
+			return "https://wa.me/?text=" + url.QueryEscape(message)
+		}
 		return ""
 	}
 	return "https://wa.me/" + s.WhatsApp + "?text=" + url.QueryEscape(message)

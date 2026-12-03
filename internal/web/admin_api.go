@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/chichorivera/autto/internal/auth"
 	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/demo"
 	"github.com/chichorivera/autto/internal/media"
 	"github.com/chichorivera/autto/internal/settings"
 )
@@ -99,11 +101,26 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"user":    u,
 		"site":    map[string]string{"name": site.Name, "brandColor": site.BrandColor, "url": s.base(r)},
 		"version": s.Version,
-	})
+	}
+	if s.Demo != nil {
+		out["demo"] = map[string]any{"nextReset": s.Demo.NextReset()}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// removePhoto borra los archivos de una foto. Las fotos del paquete de demo
+// las comparten todos los reinicios, así que nunca se borran.
+func (s *Server) removePhoto(ctx context.Context, key string) {
+	if demo.IsPackPhoto(key) {
+		return
+	}
+	if err := s.Media.Remove(ctx, key); err != nil {
+		slog.WarnContext(ctx, "borrar archivos de foto", "key", key, "err", err)
+	}
 }
 
 func (s *Server) stats(w http.ResponseWriter, r *http.Request) {
@@ -244,9 +261,7 @@ func (s *Server) deleteVehicle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, p := range photos {
-		if err := s.Media.Remove(r.Context(), p.Key); err != nil {
-			slog.WarnContext(r.Context(), "borrar archivos de foto", "key", p.Key, "err", err)
-		}
+		s.removePhoto(r.Context(), p.Key)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -384,9 +399,7 @@ func (s *Server) deletePhoto(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, r, err)
 		return
 	}
-	if err := s.Media.Remove(r.Context(), p.Key); err != nil {
-		slog.WarnContext(r.Context(), "borrar archivos de foto", "key", p.Key, "err", err)
-	}
+	s.removePhoto(r.Context(), p.Key)
 	w.WriteHeader(http.StatusNoContent)
 }
 

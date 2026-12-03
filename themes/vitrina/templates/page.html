@@ -1,0 +1,9 @@
+{{define "content"}}
+<section class="page py-14 sm:py-20">
+  <div class="max-w-3xl">
+    <h1 class="wide text-3xl font-extrabold sm:text-4xl">{{.Page.Title}}</h1>
+    {{with .Page.Lead}}<p class="mt-4 text-lg text-ink-soft">{{.}}</p>{{end}}
+    <div class="mt-10">{{.Page.Body}}</div>
+  </div>
+</section>
+{{end}}

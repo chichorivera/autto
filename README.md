@@ -63,6 +63,7 @@ Guía completa en [docs/desarrollo.md](docs/desarrollo.md).
 | [API del panel](docs/api.md) | Quien integra o extiende el panel |
 | [Themes](docs/themes.md) | Quien diseña un theme |
 | [Operación](docs/operacion.md) | Quien instala y mantiene un sitio |
+| [Demo](docs/demo.md) | Quien quiere probar Autto con una automotora de ejemplo |
 | [Decisiones (ADR)](docs/adr/) | Por qué el sistema es como es |
 | [Especificación](SPEC.md) | Alcance funcional completo |
 | [Contribuir](CONTRIBUTING.md) · [Cambios](CHANGELOG.md) | Comunidad y versiones |

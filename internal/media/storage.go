@@ -18,6 +18,8 @@ type Storage interface {
 	Put(ctx context.Context, key string, r io.Reader) error
 	// Delete elimina key; no falla si no existe.
 	Delete(ctx context.Context, key string) error
+	// Exists indica si key existe.
+	Exists(ctx context.Context, key string) (bool, error)
 	// URL devuelve la URL pública de key.
 	URL(key string) string
 }
@@ -75,6 +77,19 @@ func (s *LocalStorage) Delete(_ context.Context, key string) error {
 		return err
 	}
 	return nil
+}
+
+// Exists indica si el archivo existe.
+func (s *LocalStorage) Exists(_ context.Context, key string) (bool, error) {
+	p, err := s.path(key)
+	if err != nil {
+		return false, err
+	}
+	_, err = os.Stat(p)
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	return err == nil, err
 }
 
 // URL devuelve la ruta pública.

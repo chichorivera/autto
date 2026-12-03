@@ -56,6 +56,12 @@ func (p *Processor) Process(ctx context.Context, prefix string, r io.Reader) (Pr
 		return Processed{}, fmt.Errorf("la imagen supera el máximo de %d MB", MaxUploadBytes>>20)
 	}
 
+	return p.ProcessAs(ctx, prefix+"/"+randomID(), raw)
+}
+
+// ProcessAs procesa raw y guarda sus variantes bajo una clave fija. Sirve para
+// imágenes con identidad estable, como las fotos del paquete de demo.
+func (p *Processor) ProcessAs(ctx context.Context, key string, raw []byte) (Processed, error) {
 	img, err := decode(raw)
 	if err != nil {
 		return Processed{}, err
@@ -63,7 +69,6 @@ func (p *Processor) Process(ctx context.Context, prefix string, r io.Reader) (Pr
 	img = applyOrientation(img, exifOrientation(raw))
 	b := img.Bounds()
 
-	key := prefix + "/" + randomID()
 	for _, w := range Widths {
 		variant := resizeToWidth(img, w)
 		var buf bytes.Buffer
@@ -75,6 +80,17 @@ func (p *Processor) Process(ctx context.Context, prefix string, r io.Reader) (Pr
 		}
 	}
 	return Processed{Key: key, Width: b.Dx(), Height: b.Dy()}, nil
+}
+
+// Exists indica si ya están guardadas las variantes de key.
+func (p *Processor) Exists(ctx context.Context, key string) (bool, error) {
+	for _, w := range Widths {
+		ok, err := p.Storage.Exists(ctx, VariantKey(key, w))
+		if err != nil || !ok {
+			return false, err
+		}
+	}
+	return true, nil
 }
 
 // Remove borra todas las variantes de key.
