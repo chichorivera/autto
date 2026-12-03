@@ -67,7 +67,7 @@ func (g *generator) minimal() []Planned {
 	out := make([]Planned, 0, len(g.pack.Minimal))
 	for _, id := range g.pack.Minimal {
 		m, s := g.pack.set(id)
-		out = append(out, g.vehicle(m, s, 0))
+		out = append(out, g.vehicle(m, s))
 	}
 	n := len(out)
 	for i := range out {
@@ -91,7 +91,7 @@ func (g *generator) wide() []Planned {
 	out := make([]Planned, 0, WideCount)
 	for mi, m := range g.pack.Models {
 		for i := range counts[mi] {
-			out = append(out, g.vehicle(m, m.Sets[i%len(m.Sets)], i/len(m.Sets)))
+			out = append(out, g.vehicle(m, m.Sets[i%len(m.Sets)]))
 		}
 	}
 	g.rng.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
@@ -153,9 +153,8 @@ func allocate(models []Model, total int) []int {
 	return counts
 }
 
-// vehicle genera un auto del modelo m con las fotos del set s. reuse indica
-// cuántas veces ya se usó el set: se rota la portada para que no se repita.
-func (g *generator) vehicle(m Model, s Set, reuse int) Planned {
+// vehicle genera un auto del modelo m con las fotos del set s.
+func (g *generator) vehicle(m Model, s Set) Planned {
 	ver := m.Versions[g.rng.IntN(len(m.Versions))]
 	lastYear := min(m.Years[1], g.now.Year())
 	firstYear := min(m.Years[0], lastYear)
@@ -170,11 +169,9 @@ func (g *generator) vehicle(m Model, s Set, reuse int) Planned {
 	km := age*perYear + 1_500 + g.rng.IntN(8_000)
 	km = km / 100 * 100
 
+	// La portada es siempre la primera foto del set (de frente), como la
+	// elegiría un vendedor; por eso no se rota aunque el set se repita.
 	photos := slices.Clone(s.Photos)
-	if reuse > 0 && len(photos) > 1 {
-		k := reuse % len(photos)
-		photos = append(photos[k:], photos[:k]...)
-	}
 
 	v := catalog.Vehicle{
 		Version:         ver.Name,

@@ -1,5 +1,6 @@
 # Binarios y build
 /bin/
+/autto
 /dist/
 *.exe
 
