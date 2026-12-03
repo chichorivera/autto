@@ -1,0 +1,76 @@
+/*
+ * Panel de Autto. Comparte ADN con el theme Vitrina (Archivo, neutros cálidos,
+ * un solo color de marca) pero prioriza densidad y legibilidad de trabajo.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+:root {
+  --brand: #1f4fd1;
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --sunken: #efede9;
+  --ink: #16181b;
+  --ink-soft: #3d3f43;
+  --muted: #6b6a66;
+  --line: #e3e1dc;
+  --line-strong: #cfccc5;
+  --danger: #b42318;
+  --ok: #067647;
+  --warn: #a15c07;
+  --brand-hover: color-mix(in oklab, var(--brand) 86%, black);
+  --brand-soft: color-mix(in oklab, var(--brand) 9%, var(--surface));
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+}
+
+@utility wide {
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flecha de los <select> nativos (appearance: none la elimina). */
+@utility select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6a66' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 12px;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans text-sm antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
