@@ -31,6 +31,9 @@ type Config struct {
 	Dev bool
 	// SecureCookies marca las cookies de sesión como Secure.
 	SecureCookies bool
+	// ClientIPHeader es la cabecera de la que se toma la IP del visitante
+	// cuando hay un proxy de confianza delante (p. ej. X-Real-IP).
+	ClientIPHeader string
 	// Demo activa el modo demo con un perfil ("minimo" o "amplio"); vacío lo desactiva.
 	Demo string
 	// DemoPack es la carpeta o la URL .tar.gz del paquete de demo; vacío usa el oficial.
@@ -93,6 +96,8 @@ func LoadConfig() (Config, error) {
 		BaseURL:   strings.TrimSuffix(env("AUTTO_BASE_URL", ""), "/"),
 		Dev:       envBool("AUTTO_DEV", false),
 		DemoPack:  env("AUTTO_DEMO_PACK", ""),
+
+		ClientIPHeader: env("AUTTO_CLIENT_IP_HEADER", ""),
 	}
 	if d := strings.ToLower(env("AUTTO_DEMO", "")); d != "" && d != "false" && d != "0" {
 		cfg.Demo = d

@@ -44,6 +44,7 @@ Por variables de entorno o en `/var/lib/autto/autto.env` (formato `CLAVE=valor`)
 | `AUTTO_ADDR` | `:8080` | Dirección HTTP cuando no hay dominio |
 | `AUTTO_BASE_URL` | derivada | URL pública si hay un proxy delante (p. ej. `https://autos.cl`) |
 | `AUTTO_SECURE_COOKIES` | `true` con dominio | Fuerza cookies `Secure` (actívalo detrás de un proxy HTTPS) |
+| `AUTTO_CLIENT_IP_HEADER` | — | Cabecera con la IP real del visitante que fija tu proxy (`X-Real-IP`, `CF-Connecting-IP`). Solo detrás de un proxy de confianza |
 | `AUTTO_DEV` | `false` | Modo desarrollo: recarga de templates y logs detallados |
 | `AUTTO_DEMO` | — | Modo demo público: `minimo` o `amplio`. Ver [Demo](demo.md) |
 | `AUTTO_DEMO_PACK` | paquete oficial | Carpeta o URL `.tar.gz` del paquete de demo |
@@ -51,7 +52,20 @@ Por variables de entorno o en `/var/lib/autto/autto.env` (formato `CLAVE=valor`)
 
 ### Detrás de un proxy (Nginx, Caddy, Cloudflare Tunnel)
 
-No definas `AUTTO_DOMAIN`. Usa `AUTTO_ADDR=127.0.0.1:8080`, `AUTTO_BASE_URL=https://tu-dominio` y `AUTTO_SECURE_COOKIES=true`, y apunta el proxy a ese puerto. El límite de intentos de login se aplica por IP del proxy (Autto no confía en `X-Forwarded-For` para que no se pueda falsificar).
+No definas `AUTTO_DOMAIN`. Usa `AUTTO_ADDR=127.0.0.1:8080`, `AUTTO_BASE_URL=https://tu-dominio` y `AUTTO_SECURE_COOKIES=true`, y apunta el proxy a ese puerto.
+
+El límite de intentos de login se aplica por IP. Por defecto Autto no confía en ninguna cabecera (se podría falsificar), así que detrás de un proxy todos los visitantes comparten la IP del proxy. Si tu proxy fija la IP real en una cabecera y **sobrescribe** la que envíe el cliente, indícala con `AUTTO_CLIENT_IP_HEADER` (por ejemplo `X-Real-IP` en Nginx o Railway, `CF-Connecting-IP` en Cloudflare). No la actives si Autto también es accesible sin pasar por el proxy.
+
+### En Railway
+
+Railway construye el `Dockerfile` del repositorio y pone HTTPS con tu dominio.
+
+1. Crea un servicio desde el repositorio (o con `railway up` desde una copia local).
+2. Agrega un volumen montado en `/data`. Como los volúmenes de Railway pertenecen a root, define `RAILWAY_RUN_UID=0`.
+3. Variables: `AUTTO_BASE_URL=https://tu-dominio`, `AUTTO_SECURE_COOKIES=true`, `AUTTO_CLIENT_IP_HEADER=X-Real-IP` y `PORT=8080`. No definas `AUTTO_DOMAIN`: el certificado lo gestiona Railway.
+4. En *Settings → Networking* agrega tu dominio con el puerto 8080 y crea en tu DNS el `CNAME` (y el `TXT` de verificación) que te indique Railway.
+
+Con 1 GB de volumen y el consumo típico (≈100 MB de RAM), cabe en el plan Hobby.
 
 ## Datos y respaldos
 

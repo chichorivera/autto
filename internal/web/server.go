@@ -28,8 +28,11 @@ type Deps struct {
 	BaseURL       string // vacío: se deriva de cada petición
 	Dev           bool
 	SecureCookies bool
-	Version       string
-	Demo          *demo.Runtime // nil fuera del modo demo
+	// ClientIPHeader, si no está vacía, es la cabecera con la IP real del
+	// visitante que fija un proxy de confianza. Ver realIP.
+	ClientIPHeader string
+	Version        string
+	Demo           *demo.Runtime // nil fuera del modo demo
 }
 
 // Server agrupa los handlers.
@@ -47,8 +50,11 @@ func New(d Deps) *Server {
 func (s *Server) Routes() http.Handler {
 	r := chi.NewRouter()
 	// Sin middleware.RealIP a propósito: confiar en X-Forwarded-For permitiría
-	// falsificar la IP y saltarse el rate limit del login. Detrás de un proxy,
-	// todas las peticiones comparten la IP del proxy (límite más conservador).
+	// falsificar la IP y saltarse el rate limit del login. Solo se lee una
+	// cabecera si el operador declara que un proxy de confianza la fija.
+	if s.ClientIPHeader != "" {
+		r.Use(realIP(s.ClientIPHeader))
+	}
 	r.Use(middleware.RequestID)
 	r.Use(requestLogger)
 	r.Use(middleware.Recoverer)

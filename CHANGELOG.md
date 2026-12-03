@@ -8,6 +8,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 - **Demo:** automotora de ejemplo con modelos populares en Chile y fotos reales con licencia libre, en dos perfiles (`minimo` y `amplio`, 240 autos). Comando `autto demo` y modo demo público (`AUTTO_DEMO`) con acceso directo al panel, aviso de datos ficticios, reinicio periódico y página de créditos.
 - Theme Vitrina: template `page.html` para páginas de contenido.
+- `AUTTO_CLIENT_IP_HEADER`: toma la IP del visitante de la cabecera de un proxy de confianza, para que el límite de intentos sea por visitante y no por proxy.
+- Guía de despliegue en Railway (docs/operacion.md).
 
 ### Cambiado
 

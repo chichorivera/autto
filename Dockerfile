@@ -27,9 +27,10 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=go /autto /autto
 # El volumen debe pertenecer al usuario nonroot (65532) para poder escribir.
 # Docker ≥ 20.10 permite a usuarios sin privilegios abrir los puertos 80/443 dentro del contenedor.
+# /data es el volumen de datos: móntalo con -v (sin VOLUME aquí, porque
+# plataformas como Railway rechazan esa instrucción).
 COPY --from=go --chown=65532:65532 /data /data
 ENV AUTTO_DATA_DIR=/data AUTTO_ADDR=:8080
-VOLUME /data
 EXPOSE 8080 80 443
 HEALTHCHECK NONE
 ENTRYPOINT ["/autto"]

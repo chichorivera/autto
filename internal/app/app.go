@@ -82,17 +82,18 @@ func (a *App) Handler(ctx context.Context) (http.Handler, error) {
 		a.demo = &demo.Runtime{Seeder: a.DemoSeeder(), Pack: pack, Profile: profile, Every: a.Config.DemoReset}
 	}
 	srv := web.New(web.Deps{
-		Catalog:       a.Catalog,
-		Auth:          a.Auth,
-		Settings:      a.Settings,
-		Media:         &media.Processor{Storage: storage},
-		Storage:       storage,
-		Theme:         renderer,
-		BaseURL:       a.Config.BaseURL,
-		Dev:           a.Config.Dev,
-		SecureCookies: a.Config.SecureCookies,
-		Version:       a.Version,
-		Demo:          a.demo,
+		Catalog:        a.Catalog,
+		Auth:           a.Auth,
+		Settings:       a.Settings,
+		Media:          &media.Processor{Storage: storage},
+		Storage:        storage,
+		Theme:          renderer,
+		BaseURL:        a.Config.BaseURL,
+		Dev:            a.Config.Dev,
+		SecureCookies:  a.Config.SecureCookies,
+		ClientIPHeader: a.Config.ClientIPHeader,
+		Version:        a.Version,
+		Demo:           a.demo,
 	})
 	return srv.Routes(), nil
 }
