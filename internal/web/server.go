@@ -44,7 +44,9 @@ func New(d Deps) *Server {
 // Routes devuelve el router completo de la aplicación.
 func (s *Server) Routes() http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.RealIP)
+	// Sin middleware.RealIP a propósito: confiar en X-Forwarded-For permitiría
+	// falsificar la IP y saltarse el rate limit del login. Detrás de un proxy,
+	// todas las peticiones comparten la IP del proxy (límite más conservador).
 	r.Use(middleware.RequestID)
 	r.Use(requestLogger)
 	r.Use(middleware.Recoverer)

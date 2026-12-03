@@ -77,7 +77,7 @@ func (s *Server) listing(w http.ResponseWriter, r *http.Request) {
 	// /autos/{marca}/{modelo} para que haya una sola URL canónica.
 	if r.URL.Query().Has("marca") || r.URL.Query().Has("modelo") {
 		if chi.URLParam(r, "brand") == "" {
-			http.Redirect(w, r, f.Path(), http.StatusFound)
+			http.Redirect(w, r, f.Path(), http.StatusFound) //nolint:gosec // G710: Path() siempre es /autos/… con slugs saneados
 			return
 		}
 	}
@@ -230,7 +230,7 @@ func (s *Server) vehicle(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) robots(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprintf(w, "User-agent: *\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", s.BaseURL)
+	_, _ = fmt.Fprintf(w, "User-agent: *\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", s.BaseURL)
 }
 
 func (s *Server) sitemap(w http.ResponseWriter, r *http.Request) {

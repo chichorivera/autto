@@ -29,18 +29,29 @@ type Option struct {
 // Catálogos de valores enumerados. El orden es el que se muestra en la UI.
 var (
 	Statuses = []Option{
-		{"borrador", "Borrador"}, {"disponible", "Disponible"},
-		{"reservado", "Reservado"}, {"vendido", "Vendido"},
+		{"borrador", "Borrador"},
+		{"disponible", "Disponible"},
+		{"reservado", "Reservado"},
+		{"vendido", "Vendido"},
 	}
 	Fuels = []Option{
-		{"bencina", "Bencina"}, {"diesel", "Diésel"}, {"hibrido", "Híbrido"},
-		{"electrico", "Eléctrico"}, {"gas", "Gas"},
+		{"bencina", "Bencina"},
+		{"diesel", "Diésel"},
+		{"hibrido", "Híbrido"},
+		{"electrico", "Eléctrico"},
+		{"gas", "Gas"},
 	}
 	Transmissions = []Option{{"manual", "Manual"}, {"automatica", "Automática"}}
 	Bodies        = []Option{
-		{"sedan", "Sedán"}, {"hatchback", "Hatchback"}, {"suv", "SUV"},
-		{"camioneta", "Camioneta"}, {"station", "Station wagon"}, {"coupe", "Coupé"},
-		{"convertible", "Convertible"}, {"furgon", "Furgón"}, {"minivan", "Minivan"},
+		{"sedan", "Sedán"},
+		{"hatchback", "Hatchback"},
+		{"suv", "SUV"},
+		{"camioneta", "Camioneta"},
+		{"station", "Station wagon"},
+		{"coupe", "Coupé"},
+		{"convertible", "Convertible"},
+		{"furgon", "Furgón"},
+		{"minivan", "Minivan"},
 	}
 	Drivetrains      = []Option{{"4x2", "4x2"}, {"4x4", "4x4"}, {"awd", "AWD"}}
 	PlateVisibilites = []Option{{"oculta", "Oculta"}, {"parcial", "Parcial"}, {"visible", "Visible"}}

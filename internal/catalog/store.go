@@ -38,7 +38,7 @@ func (s *Store) Brands(ctx context.Context, publicOnly bool) ([]Brand, error) {
 	if err != nil {
 		return nil, fmt.Errorf("listar marcas: %w", err)
 	}
-	defer db.Close(rows)
+	defer rows.Close()
 	var out []Brand
 	for rows.Next() {
 		var b Brand
@@ -63,7 +63,7 @@ func (s *Store) Models(ctx context.Context, brandID int64, publicOnly bool) ([]M
 	if err != nil {
 		return nil, fmt.Errorf("listar modelos: %w", err)
 	}
-	defer db.Close(rows)
+	defer rows.Close()
 	var out []Model
 	for rows.Next() {
 		var m Model
@@ -212,12 +212,13 @@ func (s *Store) Search(ctx context.Context, f Filter) (Page, error) {
 		return Page{}, fmt.Errorf("contar vehículos: %w", err)
 	}
 
-	q := `SELECT ` + vehicleColumns + vehicleFrom + where + orderBy(f.Sort) + ` LIMIT ? OFFSET ?`
+	// where/orderBy solo concatenan fragmentos fijos con placeholders "?".
+	q := `SELECT ` + vehicleColumns + vehicleFrom + where + orderBy(f.Sort) + ` LIMIT ? OFFSET ?` //nolint:gosec // G202: ver arriba
 	rows, err := s.db.QueryContext(ctx, q, append(args, f.PerPage, (f.Page-1)*f.PerPage)...)
 	if err != nil {
 		return Page{}, fmt.Errorf("buscar vehículos: %w", err)
 	}
-	defer db.Close(rows)
+	defer rows.Close()
 
 	page := Page{Items: []Vehicle{}, Total: total, Page: f.Page, PerPage: f.PerPage}
 	page.TotalPages = (total + f.PerPage - 1) / f.PerPage
@@ -440,7 +441,7 @@ func (s *Store) StatusCounts(ctx context.Context) (map[Status]int, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer db.Close(rows)
+	defer rows.Close()
 	out := map[Status]int{StatusDraft: 0, StatusAvailable: 0, StatusReserved: 0, StatusSold: 0}
 	for rows.Next() {
 		var (
@@ -557,13 +558,13 @@ func (s *Store) photosFor(ctx context.Context, vehicleIDs []int64) (map[int64][]
 	for i, id := range vehicleIDs {
 		args[i] = id
 	}
-	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, vehicle_id, key, width, height, position, alt FROM vehicle_photos
-		WHERE vehicle_id IN (`+ph[:len(ph)-1]+`) ORDER BY vehicle_id, position`, args...)
+	const photoCols = `SELECT id, vehicle_id, key, width, height, position, alt FROM vehicle_photos WHERE vehicle_id IN (`
+	q := photoCols + ph[:len(ph)-1] + `) ORDER BY vehicle_id, position` //nolint:gosec // G202: solo placeholders "?"
+	rows, err := s.db.QueryContext(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("listar fotos: %w", err)
 	}
-	defer db.Close(rows)
+	defer rows.Close()
 	for rows.Next() {
 		var p Photo
 		if err := rows.Scan(&p.ID, &p.VehicleID, &p.Key, &p.Width, &p.Height, &p.Position, &p.Alt); err != nil {

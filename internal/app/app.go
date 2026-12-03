@@ -118,7 +118,7 @@ func (a *App) Serve(ctx context.Context) error {
 
 	// Abrimos el puerto antes de anunciar, así un puerto ocupado da un error
 	// claro en lugar de un "escuchando" engañoso.
-	ln, err := net.Listen("tcp", a.Config.Addr)
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", a.Config.Addr)
 	if err != nil {
 		return fmt.Errorf("no se pudo abrir %s (¿hay otra instancia corriendo? cambia el puerto con AUTTO_ADDR=:8081): %w", a.Config.Addr, err)
 	}

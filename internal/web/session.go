@@ -47,7 +47,8 @@ func (s *Server) requireUser(role auth.Role) func(http.Handler) http.Handler {
 }
 
 func (s *Server) setSessionCookie(w http.ResponseWriter, token string) {
-	http.SetCookie(w, &http.Cookie{
+	// Secure depende de si el sitio corre con HTTPS (AUTTO_SECURE_COOKIES).
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: ver arriba
 		Name:     sessionCookie,
 		Value:    token,
 		Path:     "/",
@@ -59,7 +60,7 @@ func (s *Server) setSessionCookie(w http.ResponseWriter, token string) {
 }
 
 func (s *Server) clearSessionCookie(w http.ResponseWriter) {
-	http.SetCookie(w, &http.Cookie{
+	http.SetCookie(w, &http.Cookie{ //nolint:gosec // G124: Secure según configuración
 		Name: sessionCookie, Value: "", Path: "/", MaxAge: -1,
 		HttpOnly: true, Secure: s.SecureCookies, SameSite: http.SameSiteLaxMode,
 	})

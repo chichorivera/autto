@@ -6,7 +6,6 @@ import (
 	"database/sql"
 	"embed"
 	"fmt"
-	"io"
 	"log/slog"
 
 	"github.com/pressly/goose/v3"
@@ -81,6 +80,3 @@ func Tx(ctx context.Context, conn *sql.DB, fn func(*sql.Tx) error) (err error) {
 	}
 	return tx.Commit()
 }
-
-// Close cierra un recurso ignorando el error (útil en defer).
-func Close(c io.Closer) { _ = c.Close() }

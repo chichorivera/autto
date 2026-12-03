@@ -104,8 +104,10 @@ func TestStoreCreateValidates(t *testing.T) {
 	b, _ := brandModel(t, s, "toyota", "rav4")
 	_, otherModel := brandModel(t, s, "kia", "rio")
 
-	v := catalog.Vehicle{BrandID: b, ModelID: otherModel, Year: 2020, Fuel: "bencina",
-		Transmission: "manual", Body: "sedan", Drivetrain: "4x2"}
+	v := catalog.Vehicle{
+		BrandID: b, ModelID: otherModel, Year: 2020, Fuel: "bencina",
+		Transmission: "manual", Body: "sedan", Drivetrain: "4x2",
+	}
 	err := s.Create(context.Background(), &v)
 	var verr catalog.ValidationError
 	if !errors.As(err, &verr) || verr["modelId"] == "" {

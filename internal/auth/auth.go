@@ -103,7 +103,7 @@ func (s *Service) Users(ctx context.Context) ([]User, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer db.Close(rows)
+	defer rows.Close()
 	var out []User
 	for rows.Next() {
 		u, err := scanUser(rows)

@@ -12,8 +12,8 @@ import (
 	"github.com/jjrc/autto/internal/settings"
 )
 
-// object es un nodo JSON-LD.
-type object = map[string]any
+// Object es un nodo JSON-LD.
+type Object = map[string]any
 
 // fuelSchema mapea combustibles a los valores sugeridos por schema.org.
 var fuelSchema = map[string]string{
@@ -21,7 +21,7 @@ var fuelSchema = map[string]string{
 }
 
 // Vehicle devuelve el JSON-LD Car + Offer de una ficha.
-func Vehicle(v catalog.Vehicle, site settings.Site, baseURL string, images []string) object {
+func Vehicle(v catalog.Vehicle, site settings.Site, baseURL string, images []string) Object {
 	availability := "https://schema.org/InStock"
 	switch v.Status {
 	case catalog.StatusSold:
@@ -30,26 +30,26 @@ func Vehicle(v catalog.Vehicle, site settings.Site, baseURL string, images []str
 		availability = "https://schema.org/LimitedAvailability"
 	}
 
-	car := object{
+	car := Object{
 		"@context":            "https://schema.org",
 		"@type":               "Car",
 		"name":                v.FullTitle(),
 		"url":                 baseURL + v.Path(),
-		"brand":               object{"@type": "Brand", "name": v.BrandName},
+		"brand":               Object{"@type": "Brand", "name": v.BrandName},
 		"model":               v.ModelName,
 		"vehicleModelDate":    fmt.Sprint(v.Year),
-		"mileageFromOdometer": object{"@type": "QuantitativeValue", "value": v.Km, "unitCode": "KMT"},
+		"mileageFromOdometer": Object{"@type": "QuantitativeValue", "value": v.Km, "unitCode": "KMT"},
 		"vehicleTransmission": v.TransmissionLabel(),
 		"fuelType":            fuelSchema[v.Fuel],
 		"bodyType":            v.BodyLabel(),
 		"itemCondition":       "https://schema.org/UsedCondition",
-		"offers": object{
+		"offers": Object{
 			"@type":         "Offer",
 			"price":         v.Price,
 			"priceCurrency": "CLP",
 			"availability":  availability,
 			"url":           baseURL + v.Path(),
-			"seller":        object{"@type": "AutoDealer", "name": site.Name},
+			"seller":        Object{"@type": "AutoDealer", "name": site.Name},
 		},
 	}
 	if v.Version != "" {
@@ -62,9 +62,9 @@ func Vehicle(v catalog.Vehicle, site settings.Site, baseURL string, images []str
 		car["numberOfDoors"] = v.Doors
 	}
 	if v.EngineCC > 0 {
-		car["vehicleEngine"] = object{
+		car["vehicleEngine"] = Object{
 			"@type":              "EngineSpecification",
-			"engineDisplacement": object{"@type": "QuantitativeValue", "value": v.EngineCC, "unitCode": "CMQ"},
+			"engineDisplacement": Object{"@type": "QuantitativeValue", "value": v.EngineCC, "unitCode": "CMQ"},
 		}
 	}
 	if len(images) > 0 {
@@ -77,8 +77,8 @@ func Vehicle(v catalog.Vehicle, site settings.Site, baseURL string, images []str
 }
 
 // Dealer devuelve el JSON-LD AutoDealer del home.
-func Dealer(site settings.Site, baseURL string) object {
-	d := object{
+func Dealer(site settings.Site, baseURL string) Object {
+	d := Object{
 		"@context": "https://schema.org",
 		"@type":    "AutoDealer",
 		"name":     site.Name,
@@ -95,7 +95,7 @@ func Dealer(site settings.Site, baseURL string) object {
 		d["image"] = absolute(baseURL, site.LogoURL)
 	}
 	if site.Address != "" {
-		d["address"] = object{
+		d["address"] = Object{
 			"@type":           "PostalAddress",
 			"streetAddress":   site.Address,
 			"addressLocality": site.City,
@@ -115,12 +115,12 @@ func Dealer(site settings.Site, baseURL string) object {
 }
 
 // Breadcrumbs devuelve un BreadcrumbList a partir de pares (nombre, ruta).
-func Breadcrumbs(baseURL string, items ...[2]string) object {
-	list := make([]object, len(items))
+func Breadcrumbs(baseURL string, items ...[2]string) Object {
+	list := make([]Object, len(items))
 	for i, it := range items {
-		list[i] = object{"@type": "ListItem", "position": i + 1, "name": it[0], "item": baseURL + it[1]}
+		list[i] = Object{"@type": "ListItem", "position": i + 1, "name": it[0], "item": baseURL + it[1]}
 	}
-	return object{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": list}
+	return Object{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": list}
 }
 
 // URL es una entrada del sitemap.

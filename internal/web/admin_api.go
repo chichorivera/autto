@@ -279,7 +279,7 @@ func (s *Server) uploadPhotos(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxPhotosPerRequest*media.MaxUploadBytes)
-	if err := r.ParseMultipartForm(32 << 20); err != nil {
+	if err := r.ParseMultipartForm(32 << 20); err != nil { //nolint:gosec // G120: cuerpo acotado por MaxBytesReader arriba
 		writeError(w, http.StatusBadRequest, "No se pudieron leer los archivos: "+err.Error())
 		return
 	}
