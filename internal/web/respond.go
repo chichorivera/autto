@@ -9,7 +9,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/jjrc/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/catalog"
 )
 
 // apiError es el formato de error de la API: {"error": "...", "fields": {...}}.

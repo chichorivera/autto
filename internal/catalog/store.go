@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jjrc/autto/internal/db"
+	"github.com/chichorivera/autto/internal/db"
 )
 
 const timeLayout = time.RFC3339

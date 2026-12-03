@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jjrc/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/auth"
 )
 
 const sessionCookie = "autto_session"

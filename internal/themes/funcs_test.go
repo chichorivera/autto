@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jjrc/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/catalog"
 )
 
 func TestFormatters(t *testing.T) {

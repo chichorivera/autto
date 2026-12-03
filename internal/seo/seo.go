@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jjrc/autto/internal/catalog"
-	"github.com/jjrc/autto/internal/settings"
+	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/settings"
 )
 
 // Object es un nodo JSON-LD.

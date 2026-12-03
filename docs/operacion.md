@@ -27,7 +27,7 @@ Luego abre `https://autos.midominio.cl/admin/` y completa el asistente.
 
 ```bash
 docker run -d --name autto -p 80:80 -p 443:443 \
-  -e AUTTO_DOMAIN=autos.midominio.cl -v autto:/data ghcr.io/jjrc/autto
+  -e AUTTO_DOMAIN=autos.midominio.cl -v autto:/data ghcr.io/chichorivera/autto
 ```
 
 O con el `compose.yml` del repositorio: `AUTTO_DOMAIN=autos.midominio.cl docker compose up -d`.

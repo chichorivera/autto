@@ -14,7 +14,7 @@
 
 set -eu
 
-REPO="jjrc/autto"
+REPO="chichorivera/autto"
 INSTALL_BIN="/usr/local/bin/autto"
 DATA_DIR="/var/lib/autto"
 SERVICE="/etc/systemd/system/autto.service"

@@ -12,7 +12,7 @@
 ## Primeros pasos
 
 ```bash
-git clone https://github.com/jjrc/autto && cd autto
+git clone https://github.com/chichorivera/autto && cd autto
 make deps
 make dev
 ```
@@ -52,7 +52,7 @@ Ver [Arquitectura](arquitectura.md#paquetes). Reglas prácticas:
 
 ### Go
 
-- Formato: `gofumpt` + `goimports` con el prefijo local `github.com/jjrc/autto`.
+- Formato: `gofumpt` + `goimports` con el prefijo local `github.com/chichorivera/autto`.
 - Comentarios y documentación en español; identificadores en inglés.
 - Todo lo exportado lleva comentario de documentación.
 - `context.Context` como primer parámetro en todo lo que toca la red o la base de datos.
@@ -90,4 +90,4 @@ Antes de cerrar un cambio de diseño, revísalo a 360 px, 390 px y 1440 px, en m
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-El workflow `release.yml` ejecuta GoReleaser: binarios linux/darwin × amd64/arm64, `checksums.txt` (que usa el instalador) e imagen `ghcr.io/jjrc/autto` multi-arquitectura.
+El workflow `release.yml` ejecuta GoReleaser: binarios linux/darwin × amd64/arm64, `checksums.txt` (que usa el instalador) e imagen `ghcr.io/chichorivera/autto` multi-arquitectura.

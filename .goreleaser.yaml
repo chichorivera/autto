@@ -23,7 +23,7 @@ checksum:
   name_template: checksums.txt
 
 dockers_v2:
-  - images: ["ghcr.io/jjrc/autto"]
+  - images: ["ghcr.io/chichorivera/autto"]
     tags: ["{{ .Version }}", "latest"]
     dockerfile: install/Dockerfile.release
     platforms: [linux/amd64, linux/arm64]

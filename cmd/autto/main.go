@@ -20,8 +20,8 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/jjrc/autto/internal/app"
-	"github.com/jjrc/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/app"
+	"github.com/chichorivera/autto/internal/auth"
 )
 
 // Variables inyectadas por GoReleaser con -ldflags.

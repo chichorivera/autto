@@ -15,14 +15,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jjrc/autto/internal/auth"
-	"github.com/jjrc/autto/internal/catalog"
-	"github.com/jjrc/autto/internal/db"
-	"github.com/jjrc/autto/internal/media"
-	"github.com/jjrc/autto/internal/settings"
-	"github.com/jjrc/autto/internal/themes"
-	"github.com/jjrc/autto/internal/web"
-	themefs "github.com/jjrc/autto/themes"
+	"github.com/chichorivera/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/db"
+	"github.com/chichorivera/autto/internal/media"
+	"github.com/chichorivera/autto/internal/settings"
+	"github.com/chichorivera/autto/internal/themes"
+	"github.com/chichorivera/autto/internal/web"
+	themefs "github.com/chichorivera/autto/themes"
 )
 
 // client es un navegador mínimo: guarda cookies, envía Origin (CSRF) y no sigue redirecciones.

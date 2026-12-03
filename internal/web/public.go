@@ -11,10 +11,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/jjrc/autto/internal/catalog"
-	"github.com/jjrc/autto/internal/media"
-	"github.com/jjrc/autto/internal/seo"
-	"github.com/jjrc/autto/internal/themes"
+	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/media"
+	"github.com/chichorivera/autto/internal/seo"
+	"github.com/chichorivera/autto/internal/themes"
 )
 
 // view arma la vista base con los ajustes del sitio.

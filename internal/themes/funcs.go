@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jjrc/autto/internal/catalog"
-	"github.com/jjrc/autto/internal/media"
+	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/media"
 )
 
 // ImageURLFunc resuelve la URL pública de una clave de storage.

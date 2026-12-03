@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jjrc/autto/internal/db"
+	"github.com/chichorivera/autto/internal/db"
 )
 
 // Role define los permisos de un usuario.

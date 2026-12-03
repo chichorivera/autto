@@ -1,4 +1,4 @@
-module github.com/jjrc/autto
+module github.com/chichorivera/autto
 
 go 1.27.4
 

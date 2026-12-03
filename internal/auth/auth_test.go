@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jjrc/autto/internal/auth"
-	"github.com/jjrc/autto/internal/db"
+	"github.com/chichorivera/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/db"
 )
 
 func TestHashAndVerify(t *testing.T) {

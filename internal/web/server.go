@@ -9,11 +9,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/jjrc/autto/internal/auth"
-	"github.com/jjrc/autto/internal/catalog"
-	"github.com/jjrc/autto/internal/media"
-	"github.com/jjrc/autto/internal/settings"
-	"github.com/jjrc/autto/internal/themes"
+	"github.com/chichorivera/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/media"
+	"github.com/chichorivera/autto/internal/settings"
+	"github.com/chichorivera/autto/internal/themes"
 )
 
 // Deps son las dependencias del servidor HTTP.

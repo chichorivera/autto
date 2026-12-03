@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/jjrc/autto/internal/auth"
+	"github.com/chichorivera/autto/internal/auth"
 )
 
 // setupMu serializa el asistente para que dos peticiones simultáneas no creen dos admins.

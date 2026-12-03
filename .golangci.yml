@@ -27,4 +27,4 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/jjrc/autto
+        - github.com/chichorivera/autto

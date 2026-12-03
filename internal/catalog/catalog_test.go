@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/jjrc/autto/internal/catalog"
-	"github.com/jjrc/autto/internal/db"
+	"github.com/chichorivera/autto/internal/catalog"
+	"github.com/chichorivera/autto/internal/db"
 )
 
 func TestSlugify(t *testing.T) {
