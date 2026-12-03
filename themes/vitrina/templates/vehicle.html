@@ -43,7 +43,7 @@
     <aside class="lg:sticky lg:top-24 lg:self-start">
       <h1 class="wide text-3xl font-extrabold leading-none">{{.Title}}</h1>
       <p class="mt-2 text-lg text-ink-soft">{{with .Version}}{{.}} · {{end}}{{.Year}}</p>
-      <p class="mt-6 wide tabular text-4xl font-extrabold{{if eq (printf "%s" .Status) "vendido"}} text-muted line-through{{end}}">{{money .Price}}</p>
+      <p class="mt-6 wide tabular text-[clamp(2rem,9vw,2.25rem)] font-extrabold sm:text-4xl{{if eq (printf "%s" .Status) "vendido"}} text-muted line-through{{end}}">{{money .Price}}</p>
       {{with .PriceUF}}<p class="mt-1 text-sm text-muted tabular">{{uf .}}</p>{{end}}
 
       <div class="mt-8 grid gap-3">
@@ -57,11 +57,11 @@
 
   {{/* ------------------------------------- Tablero: el elemento distintivo */}}
   <section aria-label="Datos principales" class="mt-12 rounded-xl bg-panel px-6 py-8 text-panel-ink sm:px-10">
-    <dl class="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:divide-x md:divide-white/10">
-      <div class="md:pr-8"><dt class="text-sm text-panel-muted">Año</dt><dd class="mt-1 wide tabular text-4xl font-extrabold">{{.Year}}</dd></div>
-      <div class="md:px-8"><dt class="text-sm text-panel-muted">Kilometraje</dt><dd class="mt-1 wide tabular text-4xl font-extrabold">{{number .Km}}<span class="ml-1 text-lg font-semibold text-panel-muted">km</span></dd></div>
-      <div class="md:px-8"><dt class="text-sm text-panel-muted">Transmisión</dt><dd class="mt-1 wide text-2xl font-extrabold sm:text-3xl">{{.TransmissionLabel}}</dd></div>
-      <div class="md:pl-8"><dt class="text-sm text-panel-muted">Combustible</dt><dd class="mt-1 wide text-2xl font-extrabold sm:text-3xl">{{.FuelLabel}}</dd></div>
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-4 md:gap-0 md:divide-x md:divide-white/10">
+      <div class="min-w-0 md:pr-8"><dt class="text-sm text-panel-muted">Año</dt><dd class="mt-1 wide tabular text-[clamp(1.75rem,8vw,2.25rem)] font-extrabold leading-none lg:text-4xl">{{.Year}}</dd></div>
+      <div class="min-w-0 md:px-8"><dt class="text-sm text-panel-muted">Kilometraje</dt><dd class="mt-1 wide tabular text-[clamp(1.75rem,8vw,2.25rem)] font-extrabold leading-none lg:text-4xl">{{number .Km}}<span class="ml-1 text-base font-semibold text-panel-muted">km</span></dd></div>
+      <div class="min-w-0 md:px-8"><dt class="text-sm text-panel-muted">Transmisión</dt><dd class="mt-1.5 semiwide text-xl font-extrabold leading-tight lg:text-2xl">{{.TransmissionLabel}}</dd></div>
+      <div class="min-w-0 md:pl-8"><dt class="text-sm text-panel-muted">Combustible</dt><dd class="mt-1.5 semiwide text-xl font-extrabold leading-tight lg:text-2xl">{{.FuelLabel}}</dd></div>
     </dl>
   </section>
 
@@ -114,8 +114,9 @@
   {{end}}
 </div>
 
-{{/* Barra fija de contacto en móvil */}}
+{{/* Barra fija de contacto en móvil (con espaciador para no tapar el pie) */}}
 {{if $.WhatsAppURL}}
+<div class="h-20 lg:hidden" aria-hidden="true"></div>
 <div class="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-line bg-paper/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
   <p class="min-w-0 flex-1"><span class="block truncate text-xs text-muted">{{.Title}} {{.Year}}</span><span class="wide tabular text-lg font-extrabold">{{money .Price}}</span></p>
   <a href="{{safeURL $.WhatsAppURL}}" target="_blank" rel="noopener" class="btn-whatsapp">{{template "icon" "whatsapp"}} WhatsApp</a>

@@ -40,7 +40,7 @@
            width="{{.Width}}" height="{{.Height}}" alt="{{$hero.FullTitle}}" fetchpriority="high" decoding="async"
            class="size-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-[1.02]">
       {{end}}
-      <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-20 text-white sm:p-6 sm:pt-24">
+      <div class="absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-20 text-white sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:p-6 sm:pt-24">
         <div class="min-w-0">
           <p class="semiwide truncate text-lg font-bold sm:text-xl">{{$hero.Title}} {{$hero.Year}}</p>
           <p class="text-sm text-white/80 tabular">{{km $hero.Km}} · {{$hero.TransmissionLabel}}</p>
@@ -93,7 +93,7 @@
 {{end}}
 
 {{/* -------------------------------------------------------------- Marcas */}}
-{{if and .Brands .Settings.showBrands}}
+{{if and (gt (len .Brands) 1) .Settings.showBrands}}
 <section class="page mt-24" aria-labelledby="marcas">
   <h2 id="marcas" class="wide text-2xl font-extrabold sm:text-3xl">Busca por marca</h2>
   <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-4" role="list">

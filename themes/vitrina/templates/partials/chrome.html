@@ -38,6 +38,7 @@
       {{end}}
     </div>
 
+    {{if or .Site.Address .Site.Hours}}
     <div>
       <h2 class="text-sm font-semibold text-panel-muted">Visítanos</h2>
       <ul class="mt-4 space-y-3 text-sm">
@@ -47,7 +48,9 @@
         {{with .Site.Hours}}<li class="flex gap-3">{{template "icon" "clock"}}<span>{{.}}</span></li>{{end}}
       </ul>
     </div>
+    {{end}}
 
+    {{if or .Site.Phone .Site.Email .Site.Instagram .Site.Facebook .Site.TikTok .Site.YouTube}}
     <div>
       <h2 class="text-sm font-semibold text-panel-muted">Contacto</h2>
       <ul class="mt-4 space-y-3 text-sm">
@@ -63,6 +66,7 @@
       </ul>
       {{end}}
     </div>
+    {{end}}
   </div>
   <div class="border-t border-white/10">
     <div class="page flex flex-col gap-2 py-6 text-xs text-panel-muted sm:flex-row sm:justify-between">

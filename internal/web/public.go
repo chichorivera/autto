@@ -54,7 +54,10 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	}
 
 	v.Featured, v.Latest, v.Brands = featured.Items, latest.Items, brands
+	// Destacados y recientes son conjuntos disjuntos (featured = 1 / 0) del
+	// stock a la venta, así que su suma es el total disponible.
 	v.Vehicles = latest
+	v.Vehicles.Total = featured.Total + latest.Total
 	v.Options = s.filterOptions(brands, nil)
 	v.Meta.Title = v.Site.Name + " · " + v.Site.Tagline
 	v.Meta.Description = seo.Description(v.Site.HeroSubtitle + " " + v.Site.Tagline)
