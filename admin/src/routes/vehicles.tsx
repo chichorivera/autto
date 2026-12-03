@@ -165,10 +165,10 @@ export function VehiclesPage() {
                       </div>
                     </Link>
                   </td>
-                  <td className="hidden tabular font-semibold md:table-cell">{money(v.price)}</td>
-                  <td className="hidden tabular text-ink-soft lg:table-cell">{km(v.km)}</td>
+                  <td className="hidden whitespace-nowrap tabular font-semibold md:table-cell">{money(v.price)}</td>
+                  <td className="hidden whitespace-nowrap tabular text-ink-soft lg:table-cell">{km(v.km)}</td>
                   <td className="px-3"><StatusBadge status={v.status} /></td>
-                  <td className="hidden text-muted xl:table-cell">{timeAgo(v.updatedAt)}</td>
+                  <td className="hidden whitespace-nowrap text-muted xl:table-cell">{timeAgo(v.updatedAt)}</td>
                   <td className="pr-4 text-right">
                     <RowMenu
                       onEdit={() => navigate(`/vehiculos/${v.id}`)}
